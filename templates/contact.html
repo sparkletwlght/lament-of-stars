@@ -3,20 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Contact Us - Lament of Stars</title>
+    <title>{{ "Call Center - Lament of Stars" if user and user.role == "admin" else "Contact Us - Lament of Stars" }}</title>
     <link rel="stylesheet" href="/static/style.css?v=button-underline-fix-v1">
     <link rel="stylesheet" href="/static/animations.css">
 </head>
 <body class="theme-starry" data-atmosphere="starry">
     {% include "components/navbar.html" %}
 
-    <main class="container" style="max-width: 960px; padding-top: 2.5rem; padding-bottom: 4rem;">
+    <main class="container" style="max-width: 1040px; padding-top: 2.5rem; padding-bottom: 4rem;">
         <header class="match-intro" style="margin-bottom: 2rem;">
             <p class="eyebrow">{{ "ADMIN CALL CENTER" if user and user.role == "admin" else "DEVELOPER & SUPPORT" }}</p>
             <h1>{{ "Call Center" if user and user.role == "admin" else "Contact Us" }}<span class="heading-period">.</span></h1>
-            <p>{{ "Kelola dan balas pesan masuk dari pengguna melalui Contact Us." if user and user.role == "admin" else "Informasi pembuat website dan ruang chat langsung dengan admin Lament of Stars." }}</p>
+            <p>{{ "Pilih percakapan pengguna di sebelah kiri untuk membaca pesan masuk dan membalas langsung." if user and user.role == "admin" else "Informasi pembuat website dan ruang chat langsung dengan admin Lament of Stars." }}</p>
         </header>
 
+        {% if user and user.role == "admin" %}
+        <div style="display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 1.5rem; align-items: start;">
+            <section class="card" aria-labelledby="inbox-list-title">
+                <p class="eyebrow">INBOX PENGGUNA</p>
+                <h2 id="inbox-list-title" style="margin-top: 0.25rem; margin-bottom: 0.9rem;">Pesan Masuk</h2>
+                <div id="contact-session-list" style="display: grid; gap: 0.6rem; max-height: 440px; overflow-y: auto;">
+                    <p style="opacity: 0.65; margin: 0;">Memuat daftar percakapan...</p>
+                </div>
+            </section>
+
+            <section class="card" aria-labelledby="admin-chat-title">
+                <p class="eyebrow">PERCAKAPAN AKTIF</p>
+                <h2 id="admin-chat-title" style="margin-top: 0.25rem;">Pilih Pengguna</h2>
+                <p id="active-session-subtitle" style="opacity: 0.75; margin-bottom: 1rem;">Klik salah satu percakapan di panel kiri untuk melihat isi pesan.</p>
+
+                <div id="contact-chat-log"
+                     style="min-height: 240px; max-height: 340px; overflow-y: auto; padding: 0.9rem; border-radius: 12px; background: rgba(12, 8, 20, 0.45); border: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1rem;">
+                    <p style="opacity: 0.65; margin: 0;">Belum ada percakapan dipilih.</p>
+                </div>
+
+                <form id="contact-chat-form" style="display: grid; gap: 0.75rem;">
+                    <input type="hidden" id="contact-target-session" value="">
+                    <label style="display: grid; gap: 0.3rem;">
+                        <span style="font-size: 0.85rem; opacity: 0.8;">Balasan Admin</span>
+                        <textarea id="contact-message-input" rows="3" maxlength="1000" placeholder="Tulis balasan untuk pengguna ini..." required></textarea>
+                    </label>
+                    <p id="contact-chat-error" style="color: #ff9eb5; margin: 0; font-size: 0.85rem; display: none;"></p>
+                    <button type="submit" class="btn btn-primary" id="contact-send-btn" disabled>Kirim Balasan</button>
+                </form>
+            </section>
+        </div>
+        {% else %}
         <div class="story-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; align-items: start;">
             <section class="card" aria-labelledby="creator-info-title">
                 <p class="eyebrow">PEMBUAT WEBSITE</p>
@@ -49,11 +81,7 @@
                 <p class="eyebrow">DIRECT SUPPORT</p>
                 <h2 id="admin-chat-title" style="margin-top: 0.25rem;">Chat Langsung dengan Admin</h2>
                 <p style="opacity: 0.85; margin-bottom: 1rem;">
-                    {% if user and user.role == "admin" %}
-                        Mode Admin: pilih sesi pengguna di bawah untuk membalas pesan masuk.
-                    {% else %}
-                        Kirim pertanyaan atau masukan langsung ke admin; pesan tersimpan di database Neon.
-                    {% endif %}
+                    Kirim pertanyaan atau masukan langsung ke admin; pesan tersimpan di database Neon.
                 </p>
 
                 <div id="contact-chat-log"
@@ -62,14 +90,7 @@
                 </div>
 
                 <form id="contact-chat-form" style="display: grid; gap: 0.75rem;">
-                    {% if user and user.role == "admin" %}
-                        <label style="display: grid; gap: 0.3rem;">
-                            <span style="font-size: 0.85rem; opacity: 0.8;">Target Sesi Pengguna</span>
-                            <select id="contact-target-session" required>
-                                <option value="">Pilih sesi dari pesan masuk...</option>
-                            </select>
-                        </label>
-                    {% elif not user %}
+                    {% if not user %}
                         <label style="display: grid; gap: 0.3rem;">
                             <span style="font-size: 0.85rem; opacity: 0.8;">Nama Anda</span>
                             <input type="text" id="contact-sender-name" placeholder="Contoh: Angie" maxlength="100" required>
@@ -84,16 +105,25 @@
                 </form>
             </section>
         </div>
+        {% endif %}
     </main>
 
     <script>
         (() => {
+            const isAdmin = {{ "true" if user and user.role == "admin" else "false" }};
             const logEl = document.getElementById("contact-chat-log");
             const formEl = document.getElementById("contact-chat-form");
             const msgInput = document.getElementById("contact-message-input");
             const nameInput = document.getElementById("contact-sender-name");
-            const targetSelect = document.getElementById("contact-target-session");
+            const targetInput = document.getElementById("contact-target-session");
+            const sessionListEl = document.getElementById("contact-session-list");
+            const activeTitleEl = document.getElementById("admin-chat-title");
+            const activeSubEl = document.getElementById("active-session-subtitle");
+            const sendBtn = document.getElementById("contact-send-btn");
             const errorEl = document.getElementById("contact-chat-error");
+
+            let allMessages = [];
+            let selectedSession = "";
 
             function showError(text) {
                 if (!text) {
@@ -111,12 +141,13 @@
                     const empty = document.createElement("p");
                     empty.style.opacity = "0.65";
                     empty.style.margin = "0";
-                    empty.textContent = "Belum ada pesan. Mulai obrolan dengan admin di bawah.";
+                    empty.textContent = isAdmin
+                        ? "Belum ada pesan pada percakapan ini."
+                        : "Belum ada pesan. Mulai obrolan dengan admin di bawah.";
                     logEl.appendChild(empty);
                     return;
                 }
 
-                const seenSessions = new Set();
                 messages.forEach((item) => {
                     const bubble = document.createElement("div");
                     bubble.style.padding = "0.6rem 0.8rem";
@@ -130,9 +161,7 @@
                     meta.style.fontSize = "0.75rem";
                     meta.style.opacity = "0.75";
                     meta.style.marginBottom = "0.2rem";
-                    meta.textContent = targetSelect
-                        ? `${item.sender_name} (${item.session_key})`
-                        : item.sender_name;
+                    meta.textContent = item.sender_name;
 
                     const body = document.createElement("div");
                     body.style.whiteSpace = "pre-wrap";
@@ -141,33 +170,99 @@
                     bubble.appendChild(meta);
                     bubble.appendChild(body);
                     logEl.appendChild(bubble);
+                });
+                logEl.scrollTop = logEl.scrollHeight;
+            }
 
-                    if (targetSelect && item.session_key && !seenSessions.has(item.session_key)) {
-                        seenSessions.add(item.session_key);
+            function renderAdminDashboard() {
+                const groups = new Map();
+                allMessages.forEach((item) => {
+                    if (!groups.has(item.session_key)) {
+                        groups.set(item.session_key, {
+                            session_key: item.session_key,
+                            user_name: item.sender_role !== "admin" ? item.sender_name : item.session_key,
+                            messages: [],
+                        });
                     }
+                    const group = groups.get(item.session_key);
+                    if (item.sender_role !== "admin") {
+                        group.user_name = item.sender_name;
+                    }
+                    group.messages.push(item);
                 });
 
-                if (targetSelect) {
-                    const currentValue = targetSelect.value;
-                    targetSelect.innerHTML = '<option value="">Pilih sesi dari pesan masuk...</option>';
-                    seenSessions.forEach((key) => {
-                        const opt = document.createElement("option");
-                        opt.value = key;
-                        opt.textContent = key;
-                        targetSelect.appendChild(opt);
-                    });
-                    if (currentValue && seenSessions.has(currentValue)) {
-                        targetSelect.value = currentValue;
-                    }
+                const sessions = Array.from(groups.values());
+                sessionListEl.innerHTML = "";
+                if (!sessions.length) {
+                    const empty = document.createElement("p");
+                    empty.style.opacity = "0.65";
+                    empty.style.margin = "0";
+                    empty.textContent = "Belum ada pesan masuk dari pengguna.";
+                    sessionListEl.appendChild(empty);
+                    renderMessages([]);
+                    return;
                 }
-                logEl.scrollTop = logEl.scrollHeight;
+
+                if (!selectedSession || !groups.has(selectedSession)) {
+                    selectedSession = sessions[0].session_key;
+                }
+
+                sessions.forEach((group) => {
+                    const last = group.messages[group.messages.length - 1];
+                    const isActive = group.session_key === selectedSession;
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.style.textAlign = "left";
+                    btn.style.padding = "0.75rem 0.9rem";
+                    btn.style.borderRadius = "10px";
+                    btn.style.cursor = "pointer";
+                    btn.style.color = "inherit";
+                    btn.style.border = isActive
+                        ? "1px solid rgba(212, 165, 116, 0.7)"
+                        : "1px solid rgba(255, 255, 255, 0.1)";
+                    btn.style.background = isActive
+                        ? "rgba(212, 165, 116, 0.14)"
+                        : "rgba(255, 255, 255, 0.03)";
+
+                    const title = document.createElement("div");
+                    title.style.fontWeight = "600";
+                    title.textContent = `${group.user_name} (${group.messages.length})`;
+
+                    const preview = document.createElement("div");
+                    preview.style.fontSize = "0.8rem";
+                    preview.style.opacity = "0.75";
+                    preview.style.whiteSpace = "nowrap";
+                    preview.style.overflow = "hidden";
+                    preview.style.textOverflow = "ellipsis";
+                    preview.textContent = last ? last.message : "";
+
+                    btn.appendChild(title);
+                    btn.appendChild(preview);
+                    btn.addEventListener("click", () => {
+                        selectedSession = group.session_key;
+                        renderAdminDashboard();
+                    });
+                    sessionListEl.appendChild(btn);
+                });
+
+                const activeGroup = groups.get(selectedSession);
+                targetInput.value = selectedSession;
+                activeTitleEl.textContent = activeGroup.user_name;
+                activeSubEl.textContent = `Sesi: ${selectedSession}`;
+                sendBtn.disabled = false;
+                renderMessages(activeGroup.messages);
             }
 
             async function loadMessages() {
                 try {
                     const res = await fetch("/api/contact-chat");
                     const data = await res.json();
-                    renderMessages(data.messages || []);
+                    allMessages = data.messages || [];
+                    if (isAdmin) {
+                        renderAdminDashboard();
+                    } else {
+                        renderMessages(allMessages);
+                    }
                 } catch {
                     showError("Gagal memuat pesan.");
                 }
@@ -181,7 +276,7 @@
 
                 const payload = { message };
                 if (nameInput) payload.sender_name = nameInput.value.trim();
-                if (targetSelect) payload.session_key = targetSelect.value;
+                if (targetInput) payload.session_key = targetInput.value;
 
                 try {
                     const res = await fetch("/api/contact-chat", {
