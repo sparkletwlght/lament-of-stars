@@ -12,9 +12,9 @@
 
     <main class="container" style="max-width: 960px; padding-top: 2.5rem; padding-bottom: 4rem;">
         <header class="match-intro" style="margin-bottom: 2rem;">
-            <p class="eyebrow">DEVELOPER &amp; SUPPORT</p>
-            <h1>Contact Us<span class="heading-period">.</span></h1>
-            <p>Informasi pembuat website dan ruang chat langsung dengan admin Lament of Stars.</p>
+            <p class="eyebrow">{{ "ADMIN CALL CENTER" if user and user.role == "admin" else "DEVELOPER & SUPPORT" }}</p>
+            <h1>{{ "Call Center" if user and user.role == "admin" else "Contact Us" }}<span class="heading-period">.</span></h1>
+            <p>{{ "Kelola dan balas pesan masuk dari pengguna melalui Contact Us." if user and user.role == "admin" else "Informasi pembuat website dan ruang chat langsung dengan admin Lament of Stars." }}</p>
         </header>
 
         <div class="story-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; align-items: start;">

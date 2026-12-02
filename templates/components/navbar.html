@@ -5,7 +5,11 @@
     </a>
     <div class="nav-links">
         <a href="/">Beranda</a>
-        <a href="/contact">Contact Us</a>
+        {% if user and user.role == "admin" %}
+            <a href="/contact">Call Center</a>
+        {% else %}
+            <a href="/contact">Contact Us</a>
+        {% endif %}
         {% if user %}
             {% if user.role == "admin" %}
                 <a href="/admin">Panel Admin</a>
