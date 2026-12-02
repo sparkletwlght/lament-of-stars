@@ -1,3 +1,27 @@
+function confirmFixedMatch(partner) {
+    return window.showConfirmationDialog({
+        title: { id: "Jadikan koneksi ini Fixed?", en: "Make this connection Fixed?" },
+        message: {
+            id: `Yakin ingin menjadikan koneksi dengan ${partner} sebagai Fixed Match? Masa Trial akan berakhir dan riwayat chat tetap tersimpan selama koneksi aktif.`,
+            en: `Make your connection with ${partner} a Fixed Match? The Trial will end, and chat history will remain available while the connection is active.`
+        },
+        confirmLabel: { id: "Jadikan Fixed", en: "Make Fixed" },
+        cancelLabel: { id: "Lanjut Trial", en: "Keep Trial" }
+    });
+}
+
+function confirmContactSharing() {
+    return window.showConfirmationDialog({
+        title: { id: "Setujui berbagi kontak?", en: "Agree to share contact details?" },
+        message: {
+            id: "Email kontak hanya akan dibuka setelah kamu dan pasangan sama-sama menyetujui.",
+            en: "Contact emails will only be revealed after both you and your match agree."
+        },
+        confirmLabel: { id: "Setujui berbagi", en: "Agree to share" },
+        cancelLabel: { id: "Nanti saja", en: "Not now" }
+    });
+}
+
 function amourApp(initialSlots, initialProfile = {}) {
     return {
         preview: {
@@ -134,6 +158,7 @@ function amourApp(initialSlots, initialProfile = {}) {
         },
 
         async promoteMatch(id) {
+            if (!await confirmFixedMatch(this.activeMatch.partner)) return;
             this.actionError = '';
             try {
                 const res = await fetch(`/api/match/${id}/promote`, { method: 'POST' });
@@ -147,6 +172,7 @@ function amourApp(initialSlots, initialProfile = {}) {
         },
 
         async shareContact(id) {
+            if (!await confirmContactSharing()) return;
             this.contactMessage = '';
             this.contactEmail = '';
             try {
@@ -161,8 +187,21 @@ function amourApp(initialSlots, initialProfile = {}) {
         },
 
         async removeConnection(id, partner, chatContext = true) {
-            const chatNotice = chatContext ? ' Riwayat chat pada koneksi ini akan dihapus.' : '';
-            if (!confirm(`Hapus koneksi dengan ${partner}?${chatNotice}`)) return;
+            const confirmed = await window.showConfirmationDialog({
+                title: { id: "Hapus koneksi ini?", en: "Remove this connection?" },
+                message: chatContext
+                    ? {
+                        id: `Yakin ingin menghapus koneksi dengan ${partner}? Riwayat chat pada koneksi ini juga akan dihapus.`,
+                        en: `Are you sure you want to remove the connection with ${partner}? Its chat history will also be deleted.`
+                    }
+                    : {
+                        id: `Yakin ingin menghapus koneksi dengan ${partner}?`,
+                        en: `Are you sure you want to remove the connection with ${partner}?`
+                    },
+                confirmLabel: { id: "Hapus koneksi", en: "Remove connection" },
+                cancelLabel: { id: "Pertahankan", en: "Keep it" }
+            });
+            if (!confirmed) return;
             this.actionError = '';
             try {
                 await this.deleteMatch(id);
@@ -269,8 +308,10 @@ function initVanillaChatFallback() {
         document.querySelector("#chat-room-score").textContent = button.dataset.chatScore || "—";
         setDisplay("#chat-room-promote", activeChat.type === "trial");
         setDisplay("#chat-room-contact", activeChat.type === "fixed" && activeChat.hasAccount);
+        setDisplay("#chat-room-contact-unavailable", activeChat.type === "fixed" && !activeChat.hasAccount);
         setDisplay("#chat-room-trial-note", activeChat.type === "trial");
         setDisplay("#chat-room-fixed-note", activeChat.type === "fixed" && activeChat.hasAccount);
+        setDisplay("#chat-room-contact-unavailable-note", activeChat.type === "fixed" && !activeChat.hasAccount);
         setDisplay("#chat-room-contact-status", false);
         setDisplay("#chat-room-contact-email", false);
         showError();
@@ -296,7 +337,7 @@ function initVanillaChatFallback() {
         }
     }
 
-    document.addEventListener("click", (event) => {
+    document.addEventListener("click", async (event) => {
         const closeButton = event.target.closest("[data-close-chat]");
         if (closeButton) {
             event.preventDefault();
@@ -324,6 +365,7 @@ function initVanillaChatFallback() {
         event.stopImmediatePropagation();
 
         if (action.dataset.chatAction === "promote") {
+            if (!await confirmFixedMatch(activeChat.partner)) return;
             fetch(`/api/match/${encodeURIComponent(activeChat.id)}/promote`, { method: "POST" })
                 .then(async (response) => {
                     const data = await response.json();
@@ -332,6 +374,7 @@ function initVanillaChatFallback() {
                 })
                 .catch((error) => showError(error.message));
         } else if (action.dataset.chatAction === "contact") {
+            if (!await confirmContactSharing()) return;
             fetch(`/api/match/${encodeURIComponent(activeChat.id)}/contact`, { method: "POST" })
                 .then(async (response) => {
                     const data = await response.json();
@@ -345,7 +388,16 @@ function initVanillaChatFallback() {
                 })
                 .catch((error) => showError(error.message));
         } else if (action.dataset.chatAction === "remove") {
-            if (!window.confirm(`Hapus koneksi dengan ${activeChat.partner}? Riwayat chat pada koneksi ini akan dihapus.`)) return;
+            const confirmed = await window.showConfirmationDialog({
+                title: { id: "Hapus koneksi ini?", en: "Remove this connection?" },
+                message: {
+                    id: `Yakin ingin menghapus koneksi dengan ${activeChat.partner}? Riwayat chat pada koneksi ini juga akan dihapus.`,
+                    en: `Are you sure you want to remove the connection with ${activeChat.partner}? Its chat history will also be deleted.`
+                },
+                confirmLabel: { id: "Hapus koneksi", en: "Remove connection" },
+                cancelLabel: { id: "Pertahankan", en: "Keep it" }
+            });
+            if (!confirmed) return;
             fetch(`/api/match/${encodeURIComponent(activeChat.id)}`, { method: "DELETE" })
                 .then(async (response) => {
                     const data = await response.json();

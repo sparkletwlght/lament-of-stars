@@ -34,11 +34,15 @@
             <p id="chat-room-fixed-note" x-show="activeMatch.connectionType === 'fixed' && activeMatch.hasAccount">
                 Kontak hanya dibuka setelah kedua pihak menyetujui.
             </p>
+            <p id="chat-room-contact-unavailable-note" x-show="activeMatch.connectionType === 'fixed' && !activeMatch.hasAccount" class="contact-unavailable-note">
+                Kontak tidak tersedia karena pasangan ini belum memiliki akun.
+            </p>
             <p id="chat-room-contact-status" x-show="contactMessage" class="contact-status" role="status" x-text="contactMessage"></p>
             <p id="chat-room-contact-email" x-show="contactEmail" class="contact-email" x-text="contactEmail"></p>
             <div class="modal-actions">
                 <button id="chat-room-promote" data-chat-action="promote" x-show="activeMatch.connectionType === 'trial'" type="button" class="btn btn-fixed" @click="promoteMatch(activeMatch.id)">💖 Jadikan Fixed Match</button>
                 <button id="chat-room-contact" data-chat-action="contact" x-show="activeMatch.connectionType === 'fixed' && activeMatch.hasAccount" type="button" class="btn btn-contact" @click="shareContact(activeMatch.id)">🤝 Setujui Berbagi Kontak</button>
+                <button id="chat-room-contact-unavailable" x-show="activeMatch.connectionType === 'fixed' && !activeMatch.hasAccount" type="button" class="btn btn-contact contact-unavailable" disabled aria-describedby="chat-room-contact-unavailable-note" title="Kontak hanya dapat dibagikan jika pasangan memiliki akun.">Kontak belum tersedia</button>
                 <button id="chat-room-remove" data-chat-action="remove" type="button" class="btn btn-danger" @click="removeConnection(activeMatch.id, activeMatch.partner)">💔 Depak / Hapus</button>
             </div>
         </footer>

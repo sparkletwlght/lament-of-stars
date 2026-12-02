@@ -72,7 +72,16 @@
         button.addEventListener("click", async () => {
             const card = button.closest("[data-profile-card]");
             const name = button.dataset.profileName;
-            if (!window.confirm(`Hapus kartu profil milik ${name}? Akun dan riwayat kecocokan tetap disimpan.`)) return;
+            const confirmed = await window.showConfirmationDialog({
+                title: { id: "Hapus kartu profil?", en: "Delete this profile card?" },
+                message: {
+                    id: `Hapus kartu profil milik ${name}? Akun dan riwayat kecocokan tetap disimpan.`,
+                    en: `Delete ${name}'s profile card? Their account and existing matches will remain.`
+                },
+                confirmLabel: { id: "Hapus profil", en: "Delete profile" },
+                cancelLabel: { id: "Batal", en: "Cancel" }
+            });
+            if (!confirmed) return;
 
             const status = card.querySelector("[data-admin-profile-status]");
             button.disabled = true;

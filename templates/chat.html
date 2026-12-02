@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Chat Hub - Lament of Stars</title>
-    <link rel="stylesheet" href="/static/style.css?v=button-underline-fix-v1">
+    <link rel="stylesheet" href="/static/style.css?v=chat-contact-state-v1">
     <link rel="stylesheet" href="/static/animations.css?v=chat-room-fix-2">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -118,6 +118,12 @@
                                 </button>
                                 {% if m.candidate_user_id is not none %}
                                     <button type="button" class="btn btn-contact" @click="shareContact({{ m.id }})">🤝 Bagikan Kontak</button>
+                                {% else %}
+                                    <button type="button" class="btn btn-contact contact-unavailable" disabled
+                                            title="Kontak hanya dapat dibagikan jika pasangan memiliki akun."
+                                            aria-label="Kontak belum tersedia. Pasangan ini belum memiliki akun.">
+                                        Kontak belum tersedia
+                                    </button>
                                 {% endif %}
                                 <button type="button" class="btn btn-danger" @click="removeConnection({{ m.id }}, {{ m.partner_name|tojson|forceescape }})">Hapus Koneksi</button>
                             </div>
@@ -135,6 +141,6 @@
     </main>
 
     {% include "components/chat_modal.html" %}
-    <script src="/static/animations.js?v=destiny-insights-v1"></script>
+    <script src="/static/animations.js?v=chat-contact-state-v1"></script>
 </body>
 </html>

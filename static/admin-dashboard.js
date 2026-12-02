@@ -17,7 +17,16 @@
             const confirmation = english
                 ? `Are you sure you want to delete match card #${matchId}?`
                 : `Yakin ingin menghapus kartu match #${matchId}?`;
-            if (!window.confirm(confirmation)) return;
+            const confirmed = await window.showConfirmationDialog({
+                title: { id: "Hapus kartu match?", en: "Delete this match card?" },
+                message: {
+                    id: `${confirmation} Tindakan ini tidak dapat dibatalkan.`,
+                    en: `${confirmation} This action cannot be undone.`
+                },
+                confirmLabel: { id: "Hapus kartu", en: "Delete card" },
+                cancelLabel: { id: "Batal", en: "Cancel" }
+            });
+            if (!confirmed) return;
 
             button.disabled = true;
             try {
