@@ -68,6 +68,61 @@ try:
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 except OSError:
     pass
+
+IMAGE_MIME_TYPES = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".gif": "image/gif",
+    ".webp": "image/webp",
+}
+
+
+def resolve_image_mime_type(upload: UploadFile, extension: str) -> str:
+    content_type = (upload.content_type or "").strip().lower()
+    if content_type.startswith("image/"):
+        return content_type
+    return IMAGE_MIME_TYPES.get(extension.lower(), "application/octet-stream")
+
+
+@app.get("/static/uploads/{filename}")
+async def serve_uploaded_photo(filename: str):
+    safe_name = os.path.basename(filename)
+    if not safe_name or safe_name != filename:
+        raise HTTPException(status_code=404, detail="Foto tidak ditemukan.")
+
+    extension = os.path.splitext(safe_name)[1].lower()
+    fallback_mime = IMAGE_MIME_TYPES.get(extension, "application/octet-stream")
+    for candidate_path in (UPLOAD_DIR / safe_name, BASE_DIR / "static" / "uploads" / safe_name):
+        if candidate_path.is_file():
+            return Response(
+                content=candidate_path.read_bytes(),
+                media_type=fallback_mime,
+                headers={"Cache-Control": "public, max-age=86400"},
+            )
+
+    conn = get_db()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            "SELECT foto_data, foto_mime_type FROM user_profiles WHERE foto_filename = %s LIMIT 1",
+            (safe_name,),
+        )
+        row = cursor.fetchone()
+    finally:
+        cursor.close()
+        conn.close()
+
+    if not row or not row.get("foto_data"):
+        raise HTTPException(status_code=404, detail="Foto tidak ditemukan.")
+
+    return Response(
+        content=bytes(row["foto_data"]),
+        media_type=row.get("foto_mime_type") or fallback_mime,
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
@@ -1397,32 +1452,47 @@ async def create_match(
                     url="/match?error=Unggah%20foto%20JPG,%20PNG,%20GIF,%20atau%20WEBP%20yang%20tidak%20kosong.",
                     status_code=303
                 )
-            if foto.size and foto.size > 5 * 1024 * 1024:
+            foto_bytes = await foto.read()
+            if not foto_bytes:
+                return RedirectResponse(
+                    url="/match?error=Unggah%20foto%20JPG,%20PNG,%20GIF,%20atau%20WEBP%20yang%20tidak%20kosong.",
+                    status_code=303
+                )
+            if len(foto_bytes) > 5 * 1024 * 1024:
                 return RedirectResponse(url="/match?error=Ukuran%20foto%20maksimal%205%20MB.", status_code=303)
+            foto_mime_type = resolve_image_mime_type(foto, extension)
             stored_filename = f"{uuid.uuid4().hex}{extension}"
             file_path = str(UPLOAD_DIR / stored_filename)
-            with open(file_path, "wb") as buffer:
-                shutil.copyfileobj(foto.file, buffer)
+            try:
+                with open(file_path, "wb") as buffer:
+                    buffer.write(foto_bytes)
+            except OSError:
+                file_path = None
         elif existing_profile:
             stored_filename = existing_profile["foto_filename"]
+            foto_bytes = existing_profile.get("foto_data")
+            foto_mime_type = existing_profile.get("foto_mime_type")
         else:
             return RedirectResponse(url="/match?error=Foto%20wajah%20wajib%20diunggah%20untuk%20profil%20pertama.", status_code=303)
 
         cursor.execute("""
             INSERT INTO user_profiles
             (user_id, nama, tanggal_lahir, mbti, golongan_darah, hobi, ekspektasi,
-             foto_filename, is_searching, identity_edit_used)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, TRUE, %s)
+             foto_filename, foto_data, foto_mime_type, is_searching, identity_edit_used)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, TRUE, %s)
             ON CONFLICT (user_id) DO UPDATE SET
                 nama = EXCLUDED.nama, tanggal_lahir = EXCLUDED.tanggal_lahir,
                 mbti = EXCLUDED.mbti, golongan_darah = EXCLUDED.golongan_darah,
                 hobi = EXCLUDED.hobi, ekspektasi = EXCLUDED.ekspektasi,
-                foto_filename = EXCLUDED.foto_filename, is_searching = TRUE,
+                foto_filename = EXCLUDED.foto_filename,
+                foto_data = COALESCE(EXCLUDED.foto_data, user_profiles.foto_data),
+                foto_mime_type = COALESCE(EXCLUDED.foto_mime_type, user_profiles.foto_mime_type),
+                is_searching = TRUE,
                 identity_edit_used = EXCLUDED.identity_edit_used,
                 updated_at = CURRENT_TIMESTAMP
         """, (
             user["id"], nama, tanggal_lahir, mbti, golongan_darah, hobi,
-            ekspektasi, stored_filename, identity_edit_used
+            ekspektasi, stored_filename, foto_bytes, foto_mime_type, identity_edit_used
         ))
         conn.commit()
     except Exception:
@@ -2288,18 +2358,27 @@ async def admin_create_profile(
             conn.rollback()
             return JSONResponse(status_code=422, content={"error": "Pilih golongan darah yang valid."})
 
+        foto_bytes = await foto.read()
+        if not foto_bytes:
+            conn.rollback()
+            return JSONResponse(status_code=422, content={"error": "Unggah foto yang tidak kosong."})
+        foto_mime_type = resolve_image_mime_type(foto, extension)
         stored_filename = f"{uuid.uuid4().hex}{extension}"
         file_path = str(UPLOAD_DIR / stored_filename)
-        with open(file_path, "wb") as buffer:
-            shutil.copyfileobj(foto.file, buffer)
+        try:
+            with open(file_path, "wb") as buffer:
+                buffer.write(foto_bytes)
+        except OSError:
+            file_path = None
         cursor.execute("""
             INSERT INTO user_profiles
             (user_id, nama, tanggal_lahir, mbti, golongan_darah, hobi, ekspektasi,
-             foto_filename, is_searching, identity_edit_used)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, TRUE, FALSE)
+             foto_filename, foto_data, foto_mime_type, is_searching, identity_edit_used)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, TRUE, FALSE)
         """, (
             target_user_id, values["nama"], values["tanggal_lahir"], values["mbti"],
-            values["golongan_darah"], values["hobi"], values["ekspektasi"], stored_filename
+            values["golongan_darah"], values["hobi"], values["ekspektasi"],
+            stored_filename, foto_bytes, foto_mime_type
         ))
         conn.commit()
     except Exception:

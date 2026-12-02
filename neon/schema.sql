@@ -65,6 +65,8 @@ CREATE TABLE IF NOT EXISTS user_profiles (
     hobi VARCHAR(100) NOT NULL,
     ekspektasi TEXT NOT NULL,
     foto_filename VARCHAR(255) NOT NULL,
+    foto_data BYTEA,
+    foto_mime_type VARCHAR(100),
     is_searching BOOLEAN NOT NULL DEFAULT TRUE,
     identity_edit_used BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
