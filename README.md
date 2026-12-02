@@ -21,8 +21,13 @@ mengelola profil, antrean kartu, prediksi AI, dan log keamanan.
 ├── migrate_chat_encryption.py      # Migrasi pesan lama ke format terenkripsi
 ├── migrate_match_scores.py         # Hitung ulang skor historis yang datanya cukup
 ├── seed_demo_data.py               # Seed akun/profil/kartu lokal untuk demo
-├── requirements.txt                # Dependency Python
-├── migrations/                     # Migrasi SQL untuk database yang sudah ada
+├── requirements.txt                # Dependency Python runtime (Vercel & lokal)
+├── requirements-dev.txt            # Dependency pengujian lokal (pytest)
+├── vercel.json                     # Konfigurasi deployment Python di Vercel
+├── .vercelignore                   # Pengecualian file saat deploy ke Vercel
+├── package.json                    # Konfigurasi CLI Neon (@neon/config, @neon/env)
+├── neon.ts                         # Konfigurasi branch Neon
+├── migrations/                     # Migrasi SQL (termasuk penyimpanan foto di DB)
 ├── model/                          # Kode, data, dan artefak AI
 ├── templates/                      # Halaman HTML Jinja2
 ├── static/                         # CSS, JavaScript, dan upload foto
@@ -42,8 +47,9 @@ mengelola profil, antrean kartu, prediksi AI, dan log keamanan.
 | `database.py` | Membuka koneksi pooled Neon Postgres memakai `DATABASE_URL` dari environment atau file env lokal. |
 | `neon/schema.sql` | Membuat tabel, relasi, indeks, trigger batas koneksi, lookup MBTI, dan kandidat demo. |
 | `migrate_mysql_to_neon.py` | Memindahkan seluruh tabel `amour_fatal_db` dari MySQL lama; membatalkan operasi jika target berisi data non-seed. |
-| `database.sql`, `migrations/` | Skema dan migrasi MySQL lama; tidak dipakai oleh aplikasi setelah migrasi. |
-| `requirements.txt` | Daftar dependency aplikasi, database, model, template, dan enkripsi. |
+| `database.sql`, `migrations/` | Skema historis dan migrasi SQL tambahan (termasuk `006_profile_photo_storage.sql` untuk menyimpan foto profil di `foto_data`). |
+| `vercel.json`, `.vercelignore` | Konfigurasi deployment FastAPI di Vercel serta pengecualian file non-runtime. |
+| `requirements.txt`, `requirements-dev.txt` | Daftar dependency runtime aplikasi dan dependency pengujian lokal. |
 
 ### Alur aplikasi
 
