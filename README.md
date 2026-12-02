@@ -275,6 +275,20 @@ akun seed atau konfigurasi koneksi bawaan untuk produksi.
   dikonfigurasi melalui environment atau file env lokal. Jangan gunakan nilai
   default yang dibagikan antar-instalasi.
 
+### Environment production Vercel
+
+Tambahkan secret berikut pada **Vercel Project Settings → Environment Variables**
+untuk environment Production, lalu redeploy:
+
+- `SESSION_SECRET`: wajib agar aplikasi dapat start dan sesi login ditandatangani.
+- `DATABASE_URL`: URL Neon pooled (`-pooler`) untuk koneksi aplikasi.
+- `CHAT_ENCRYPTION_KEY`: key Fernet yang sama dengan key yang dipakai saat
+  mengenkripsi/migrasikan chat. Jangan menggantinya jika ingin membaca chat lama.
+
+`DATABASE_URL_UNPOOLED` hanya diperlukan untuk migrasi atau tugas administrasi
+database, bukan untuk request aplikasi biasa. Jangan masukkan nilai secret ke Git
+atau kirimkan melalui chat.
+
 Jangan menyimpan key enkripsi atau kredensial SMTP di source control.
 
 ## Pengujian
