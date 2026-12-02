@@ -19,6 +19,68 @@
             <span class="admin-ai-model-badge"><span aria-hidden="true">✦</span> Logistic Regression · v2</span>
         </header>
 
+        <section class="card admin-ai-selector" aria-label="Prediksi pasangan User A dan User B" style="margin-bottom: 1.5rem;">
+            <form action="/admin/ai-predictions" method="get" style="display: grid; gap: 1rem;">
+                {% if owner_profile %}
+                    <input type="hidden" name="user_id" value="{{ owner_profile.id }}">
+                {% endif %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                    <div>
+                        <label for="ai-user-a">User A</label>
+                        <select id="ai-user-a" name="user_a_id" required {% if not profiles %}disabled{% endif %}>
+                            <option value="">Pilih User A...</option>
+                            {% for profile in profiles %}
+                                <option value="{{ profile.id }}" {% if user_a_id == profile.id %}selected{% endif %}>
+                                    {{ profile.nama }} · @{{ profile.username }} ({{ profile.mbti }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="ai-user-b">User B</label>
+                        <select id="ai-user-b" name="user_b_id" required {% if not profiles %}disabled{% endif %}>
+                            <option value="">Pilih User B...</option>
+                            {% for profile in profiles %}
+                                <option value="{{ profile.id }}" {% if user_b_id == profile.id %}selected{% endif %}>
+                                    {{ profile.nama }} · @{{ profile.username }} ({{ profile.mbti }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <button class="btn admin-primary-action" type="submit" {% if not profiles %}disabled{% endif %}>
+                        Prediksi Kecocokan User A &amp; B
+                    </button>
+                </div>
+            </form>
+
+            {% if pair_prediction %}
+                <div style="margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
+                        <div>
+                            <p class="eyebrow" style="margin-bottom: 0.2rem;">HASIL PREDIKSI PASANGAN</p>
+                            <h3 style="margin: 0;">{{ pair_prediction.user_a.nama }} &amp; {{ pair_prediction.user_b.nama }}</h3>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span class="admin-profile-status-pill{% if not pair_prediction.is_compatible %} is-paused{% endif %}">
+                                {{ "Cocok" if pair_prediction.is_compatible else "Kurang Cocok" }}
+                            </span>
+                            <strong class="admin-ai-score">{{ "%.1f"|format(pair_prediction.percentage) }}%</strong>
+                        </div>
+                    </div>
+                    <div class="admin-ai-progress" role="img"
+                         aria-label="Prediksi kecocokan {{ "%.1f"|format(pair_prediction.percentage) }} persen">
+                        <span style="width: {{ pair_prediction.percentage }}%;"></span>
+                    </div>
+                    <div class="admin-profile-facts" style="margin-top: 0.75rem;">
+                        <span><strong>{{ pair_prediction.user_a.mbti }}</strong> × <strong>{{ pair_prediction.user_b.mbti }}</strong> MBTI</span>
+                        <span><strong>{{ pair_prediction.user_a.golongan_darah }}</strong> × <strong>{{ pair_prediction.user_b.golongan_darah }}</strong> Goldar (Skor {{ pair_prediction.goldar_score }})</span>
+                    </div>
+                </div>
+            {% endif %}
+        </section>
+
         <section class="card admin-ai-selector" aria-label="Pilih profil pengguna">
             <form action="/admin/ai-predictions" method="get">
                 <div>

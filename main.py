@@ -2176,7 +2176,12 @@ async def admin_profiles_page(request: Request):
 
 
 @app.get("/admin/ai-predictions", response_class=HTMLResponse)
-async def admin_ai_predictions_page(request: Request, user_id: Optional[int] = None):
+async def admin_ai_predictions_page(
+    request: Request,
+    user_id: Optional[int] = None,
+    user_a_id: Optional[int] = None,
+    user_b_id: Optional[int] = None,
+):
     user = request.session.get("user")
     if not user or user.get("role") != "admin":
         return RedirectResponse(url="/login?error=Akses%20ditolak.", status_code=303)
@@ -2229,11 +2234,28 @@ async def admin_ai_predictions_page(request: Request, user_id: Optional[int] = N
             )
         )
 
+    pair_prediction = None
+    if user_a_id is not None and user_b_id is not None:
+        user_a = next((profile for profile in profiles if profile["id"] == user_a_id), None)
+        user_b = next((profile for profile in profiles if profile["id"] == user_b_id), None)
+        if user_a and user_b:
+            pair_percentage = round(predict_match_percentage(user_a, user_b), 1)
+            pair_prediction = {
+                "user_a": user_a,
+                "user_b": user_b,
+                "percentage": pair_percentage,
+                "is_compatible": pair_percentage >= 50.0,
+                "goldar_score": get_goldar_compat(user_a["golongan_darah"], user_b["golongan_darah"]),
+            }
+
     return templates.TemplateResponse(request, "admin_ai_predictions.html", {
         "user": user,
         "profiles": profiles,
         "owner_profile": owner_profile,
         "predictions": predictions,
+        "pair_prediction": pair_prediction,
+        "user_a_id": user_a_id,
+        "user_b_id": user_b_id,
         **nav_context(user)
     })
 
