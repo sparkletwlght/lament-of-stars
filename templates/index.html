@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#2e1028">
+    <title>Lament of Stars — Temukan Benang Takdirmu</title>
+    <link rel="stylesheet" href="/static/style.css?v=button-underline-fix-v1">
+    <link rel="stylesheet" href="/static/animations.css">
+</head>
+<body class="theme-sunset landing-page">
+    {% include "components/navbar.html" %}
+
+    <main class="landing-shell">
+        <section class="landing-hero">
+            <div class="hero-copy">
+                <p class="eyebrow"><span class="eyebrow-star">✦</span> UNTUK HATI YANG MASIH PERCAYA</p>
+                <h1>Somewhere between <span>stars and sunset,</span> your story begins.</h1>
+                <p class="hero-lede">
+                    Bukan sekadar swipe. Temukan koneksi yang terasa seperti kebetulan paling indah —
+                    dirangkai dari kepribadian, minat, dan sedikit keajaiban AI.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-arrow hero-primary" href="{{ '/admin' if user and user.role == 'admin' else '/match' if user else '/login' }}">
+                        <span class="btn-arrow-dot" aria-hidden="true"></span>
+                        <span class="btn-arrow-label">{{ "Buka Panel Admin" if user and user.role == "admin" else "Temukan benang takdirmu" }}</span>
+                        <span class="btn-arrow-icon" aria-hidden="true">→</span>
+                    </a>
+                    <a class="btn btn-quiet" href="#how-it-works">Kenali ceritanya</a>
+                </div>
+                <p class="hero-note"><span class="privacy-mark">✧</span> Ruang yang lebih personal. Chat terhapus otomatis setelah 24 jam.</p>
+            </div>
+
+            <div class="hero-art" role="img" aria-label="Dua profil terhubung oleh garis konstelasi dengan kecocokan 98 persen">
+                <div class="art-halo"></div>
+                <div class="art-orbit orbit-outer"></div>
+                <div class="art-orbit orbit-inner"></div>
+                <svg class="constellation" viewBox="0 0 500 390" aria-hidden="true">
+                    <path d="M92 121 L170 91 L245 151 L323 90 L402 132" />
+                    <path d="M170 91 L190 214 L282 254 L323 90" />
+                    <circle cx="92" cy="121" r="3" /><circle cx="170" cy="91" r="4" />
+                    <circle cx="245" cy="151" r="3" /><circle cx="323" cy="90" r="4" />
+                    <circle cx="402" cy="132" r="3" /><circle cx="190" cy="214" r="3" />
+                    <circle cx="282" cy="254" r="3" />
+                </svg>
+                <div class="floating-star star-a">✦</div>
+                <div class="floating-star star-b">✧</div>
+                <div class="profile-orbit profile-one">
+                    <span class="profile-avatar avatar-rose">A</span>
+                    <span class="profile-caption">your kind of magic</span>
+                </div>
+                <div class="profile-orbit profile-two">
+                    <span class="profile-avatar avatar-gold">✦</span>
+                    <span class="profile-caption">somewhere, someone</span>
+                </div>
+                <div class="match-orbit-badge"><strong>98%</strong><span>in sync</span></div>
+                <div class="art-caption"><span></span> YOUR NEXT CHAPTER, WRITTEN IN THE STARS</div>
+            </div>
+        </section>
+
+        <div class="landing-proof" aria-label="Ringkasan Lament of Stars">
+            <div><strong>01</strong><span>cerita dimulai dari kamu</span></div>
+            <div><strong>AI</strong><span>membaca pola kecocokan</span></div>
+            <div><strong>24h</strong><span>ruang chat yang privat</span></div>
+        </div>
+
+        <section class="story-section" id="how-it-works">
+            <div class="section-intro">
+                <p class="eyebrow">A LITTLE LESS RANDOM</p>
+                <h2>Takdir boleh misterius.<br><span>Prosesnya tetap personal.</span></h2>
+                <p>Kamu membawa ceritamu. Kami membantu menemukan benang merahnya.</p>
+            </div>
+            <div class="story-grid">
+                <article class="story-card">
+                    <span class="story-number">01 / YOUR STORY</span>
+                    <span class="story-icon" aria-hidden="true">♡</span>
+                    <h3>Mulai dari dirimu</h3>
+                    <p>Ceritakan kepribadian, minat, dan hal-hal kecil yang membuatmu menjadi kamu.</p>
+                </article>
+                <article class="story-card">
+                    <span class="story-number">02 / THE THREAD</span>
+                    <span class="story-icon" aria-hidden="true">✧</span>
+                    <h3>Temukan benang merah</h3>
+                    <p>Model AI membandingkan pola profil untuk menyusun koneksi yang terasa lebih berarti.</p>
+                </article>
+                <article class="story-card">
+                    <span class="story-number">03 / A NEW CHAPTER</span>
+                    <span class="story-icon" aria-hidden="true">☾</span>
+                    <h3>Biarkan cerita tumbuh</h3>
+                    <p>Buka obrolan, kenali satu sama lain, dan nikmati momen tanpa terburu-buru.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="privacy-banner">
+            <div>
+                <p class="eyebrow">SOFT HEART, SAFE SPACE</p>
+                <h2>Romantis, dengan privasi yang tetap dijaga.</h2>
+                <p>Riwayat chat dibersihkan otomatis setelah 24 jam. Karena awal yang indah juga pantas terasa aman.</p>
+            </div>
+            <a class="btn btn-arrow btn-quiet" href="{{ '/admin' if user and user.role == 'admin' else '/match' if user else '/register' }}">
+                <span class="btn-arrow-dot" aria-hidden="true"></span>
+                <span class="btn-arrow-label">{{ "Buka Panel Admin" if user and user.role == "admin" else "Mulai kisahmu" }}</span>
+                <span class="btn-arrow-icon" aria-hidden="true">→</span>
+            </a>
+        </section>
+        <footer class="landing-footer">Lament of Stars <span>·</span> dibuat untuk para hopeless romantic.</footer>
+    </main>
+</body>
+</html>

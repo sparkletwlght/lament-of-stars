@@ -1,0 +1,123 @@
+<div x-data="{ flipped: false, removing: false }"
+     x-show="!removing"
+     x-transition:leave="transition ease-in duration-300"
+     x-transition:leave-start="opacity-100 transform scale-100"
+     x-transition:leave-end="opacity-0 transform scale-90"
+     class="flip-container fade-in-up">
+    <div class="flip-card" :class="{ 'is-flipped': flipped }">
+        <article class="card match-card flip-front">
+            <div class="match-info" role="button" tabindex="0"
+                 @click="flipped = !flipped"
+                 @keydown.enter.prevent="flipped = !flipped"
+                 @keydown.space.prevent="flipped = !flipped"
+                 title="Buka analisis profil">
+                <div class="avatar-wrapper">
+                    {% if m.partner_photo_filename %}
+                        <img src="/static/uploads/{{ m.partner_photo_filename }}"
+                             alt="Foto {{ m.partner_name }}"
+                             class="avatar-img"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='grid'">
+                        <span class="avatar-fallback" aria-hidden="true" style="display: none;">{{ m.partner_name[0]|upper if m.partner_name else "✦" }}</span>
+                    {% else %}
+                        <span class="avatar-fallback" aria-hidden="true">{{ m.partner_name[0]|upper if m.partner_name else "✦" }}</span>
+                    {% endif %}
+                    <span class="heart-beat" aria-hidden="true">✦</span>
+                </div>
+
+                <div class="match-details">
+                    <h3>{{ m.partner_name or "Menunggu kandidat" }}</h3>
+                    <div class="badge-group">
+                        {% if m.match_status != "PENDING" %}
+                            <span class="badge badge-score">Kecocokan AI: {{ m.compatibility_score }}%</span>
+                        {% endif %}
+                        <span class="badge badge-status{% if m.match_status == 'PENDING' %} badge-pending{% endif %}">
+                            {% if m.match_status == "TRIAL" %}Trial Match{% elif m.match_status == "FIXED" %}Fixed Match{% else %}Menunggu kandidat{% endif %}
+                        </span>
+                    </div>
+                    {% if m.match_status == "PENDING" %}
+                        <p class="meta-text">Profilmu tersimpan. Kandidat akan muncul di sini saat tersedia.</p>
+                    {% else %}
+                        <p class="meta-text">
+                            {{ m.partner_mbti or "MBTI belum tersedia" }}
+                            {% if m.partner_blood_type %}&bull; Golongan darah {{ m.partner_blood_type }}{% endif %}
+                            {% if m.partner_profile_analysis %}
+                                &bull; Life Path {{ m.partner_profile_analysis.life_path.number }}
+                                &bull; {{ m.partner_profile_analysis.zodiac.sign }}
+                            {% endif %}
+                        </p>
+                        <span class="analysis-hint">Pilih kartu untuk membaca analisis detail</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="match-actions">
+                <button type="button" class="btn btn-danger"
+                        data-partner="{{ m.partner_name or 'kandidat' }}"
+                        @click.stop="removeConnection({{ m.id }}, $el.dataset.partner, false)">
+                    Hapus koneksi
+                </button>
+            </div>
+        </article>
+
+        <article class="card match-card flip-back">
+            <div class="match-analysis">
+                <div class="analysis-heading">
+                    <p class="eyebrow">PERSONAL REFLECTION</p>
+                    <h3>Peta profil &amp; dinamika</h3>
+                </div>
+
+                <div class="analysis-people">
+                    <section class="analysis-person">
+                        <span class="insight-label">Profil kamu · {{ m.nama }}</span>
+                        <p>{{ m.mbti }} · Golongan darah {{ m.golongan_darah }}</p>
+                        {% if m.owner_goldar_profile %}
+                            <p><strong>{{ m.owner_goldar_profile.title }}</strong> · {{ m.owner_goldar_profile.traits }}</p>
+                            <p>Gaya romantis: {{ m.owner_goldar_profile.romantic_style }}</p>
+                        {% endif %}
+                        {% if m.owner_profile_analysis %}
+                            <h4>Life Path {{ m.owner_profile_analysis.life_path.number }} · {{ m.owner_profile_analysis.life_path.title }}</h4>
+                            <p>{{ m.owner_profile_analysis.life_path.description }}</p>
+                            <p><strong>Matrix Destiny {{ m.owner_profile_analysis.matrix_destiny.number }}</strong> · {{ m.owner_profile_analysis.matrix_destiny.description }}</p>
+                            <p><strong>{{ m.owner_profile_analysis.zodiac.sign }}</strong> · {{ m.owner_profile_analysis.zodiac.description }}</p>
+                        {% else %}
+                            <p>Data tanggal lahir profilmu belum bisa dibaca.</p>
+                        {% endif %}
+                    </section>
+
+                    <section class="analysis-person">
+                        <span class="insight-label">{% if m.match_status == "PENDING" %}Kandidat{% else %}Profil kandidat · {{ m.partner_name }}{% endif %}</span>
+                        {% if m.match_status == "PENDING" %}
+                            <h4>Menunggu koneksi</h4>
+                            <p>Belum ada kandidat untuk dibandingkan. Profilmu tetap tersimpan.</p>
+                        {% elif m.partner_profile_analysis %}
+                            <p>{{ m.partner_mbti or "MBTI belum tersedia" }}{% if m.partner_blood_type %} · Golongan darah {{ m.partner_blood_type }}{% endif %}</p>
+                            {% if m.partner_goldar_profile %}
+                                <p><strong>{{ m.partner_goldar_profile.title }}</strong> · {{ m.partner_goldar_profile.traits }}</p>
+                                <p>Gaya romantis: {{ m.partner_goldar_profile.romantic_style }}</p>
+                            {% endif %}
+                            <h4>Life Path {{ m.partner_profile_analysis.life_path.number }} · {{ m.partner_profile_analysis.life_path.title }}</h4>
+                            <p>{{ m.partner_profile_analysis.life_path.description }}</p>
+                            <p><strong>Matrix Destiny {{ m.partner_profile_analysis.matrix_destiny.number }}</strong> · {{ m.partner_profile_analysis.matrix_destiny.description }}</p>
+                            <p><strong>{{ m.partner_profile_analysis.zodiac.sign }}</strong> · {{ m.partner_profile_analysis.zodiac.description }}</p>
+                        {% else %}
+                            <p>{{ m.partner_mbti or "MBTI belum tersedia" }}{% if m.partner_blood_type %} · Golongan darah {{ m.partner_blood_type }}{% endif %}</p>
+                            <h4>Data tanggal lahir belum tersedia</h4>
+                            <p>Insight numerologi dan zodiak kandidat belum bisa dihitung.</p>
+                        {% endif %}
+                    </section>
+                </div>
+
+                {% if m.goldar_feature_score is not none %}
+                    <p class="expectation-note">Skor fitur golongan darah untuk model: {{ m.goldar_feature_score }}.</p>
+                {% endif %}
+
+                {% if m.match_status == "PENDING" %}
+                    <p class="expectation-note"><strong>Ekspektasimu:</strong> “{{ m.ekspektasi }}”</p>
+                {% endif %}
+
+                <p class="insight-disclaimer">Life Path, Matrix Destiny, dan zodiak di sini adalah bahan refleksi/hiburan, bukan penilaian ilmiah atau jaminan kecocokan. Bangun koneksi lewat komunikasi nyata.</p>
+            </div>
+            <button type="button" class="btn analysis-back-button" @click.stop="flipped = false">Kembali ke kartu</button>
+        </article>
+    </div>
+</div>

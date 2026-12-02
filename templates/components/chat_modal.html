@@ -1,0 +1,46 @@
+<div id="chat-room" data-chat-room class="modal-backdrop" style="display: none;" aria-hidden="true" @click.self="chatOpen = false">
+    <section class="modal-box chat-drawer" role="dialog" aria-modal="true" aria-labelledby="chat-title">
+        <header class="modal-header">
+            <div>
+                <h2 id="chat-title">💬 <span id="chat-room-partner" x-text="activeMatch.partner"></span></h2>
+                <small class="chat-match-meta">
+                    MBTI <span id="chat-room-mbti" x-text="activeMatch.mbti"></span> &bull;
+                    Goldar <span id="chat-room-goldar" x-text="activeMatch.goldar"></span> &bull;
+                    Kecocokan <span id="chat-room-score" x-text="activeMatch.score"></span>%
+                </small>
+                <small class="chat-room-status" id="chat-room-status"></small>
+            </div>
+            <button type="button" class="close-btn" data-close-chat aria-label="Tutup chat" @click="chatOpen = false">&times;</button>
+        </header>
+
+        <p id="chat-room-error" x-show="chatError" class="alert" role="alert" x-text="chatError"></p>
+        <div class="chat-body" id="chat-messages" aria-live="polite">
+            <template x-for="(msg, index) in messages" :key="index">
+                <div :class="msg.sender_role === 'me' ? 'chat-bubble me' : 'chat-bubble partner'">
+                    <p data-no-translate x-text="msg.message"></p>
+                    <small x-text="msg.time"></small>
+                </div>
+            </template>
+            <p x-show="messages.length === 0" class="chat-empty-hint">Percakapan kalian dimulai di sini. Kirim sapaan pertama—tak perlu sempurna, cukup tulus.</p>
+        </div>
+
+        <form id="chat-room-form" @submit.prevent="sendMessage()" class="chat-input-area">
+            <input id="chat-room-input" type="text" x-model="newMessage" maxlength="4000" placeholder="Tulis pesan..." required>
+            <button type="submit" class="btn">Kirim</button>
+        </form>
+
+        <footer class="modal-footer">
+            <p id="chat-room-trial-note" x-show="activeMatch.connectionType === 'trial'">Pilih apakah ingin melanjutkan koneksi sebelum trial berakhir.</p>
+            <p id="chat-room-fixed-note" x-show="activeMatch.connectionType === 'fixed' && activeMatch.hasAccount">
+                Kontak hanya dibuka setelah kedua pihak menyetujui.
+            </p>
+            <p id="chat-room-contact-status" x-show="contactMessage" class="contact-status" role="status" x-text="contactMessage"></p>
+            <p id="chat-room-contact-email" x-show="contactEmail" class="contact-email" x-text="contactEmail"></p>
+            <div class="modal-actions">
+                <button id="chat-room-promote" data-chat-action="promote" x-show="activeMatch.connectionType === 'trial'" type="button" class="btn btn-fixed" @click="promoteMatch(activeMatch.id)">💖 Jadikan Fixed Match</button>
+                <button id="chat-room-contact" data-chat-action="contact" x-show="activeMatch.connectionType === 'fixed' && activeMatch.hasAccount" type="button" class="btn btn-contact" @click="shareContact(activeMatch.id)">🤝 Setujui Berbagi Kontak</button>
+                <button id="chat-room-remove" data-chat-action="remove" type="button" class="btn btn-danger" @click="removeConnection(activeMatch.id, activeMatch.partner)">💔 Depak / Hapus</button>
+            </div>
+        </footer>
+    </section>
+</div>

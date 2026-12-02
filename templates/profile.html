@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Profil - Lament of Stars</title>
+    <link rel="stylesheet" href="/static/style.css?v=button-underline-fix-v1">
+    <link rel="stylesheet" href="/static/animations.css">
+</head>
+<body class="theme-starry" data-atmosphere="starry">
+    {% include "components/navbar.html" %}
+
+    <main class="container profile-page">
+        <header class="match-intro">
+            <p class="eyebrow">YOUR LITTLE UNIVERSE</p>
+            <h1>Profilku<span class="heading-period">.</span></h1>
+            <p>Ruang kecil yang menceritakan siapa dirimu dan hal-hal yang kamu cari.</p>
+        </header>
+
+        {% if profile %}
+            <section class="card profile-overview" aria-labelledby="profile-name">
+                <div class="profile-page-avatar">
+                    <img src="/static/uploads/{{ profile.foto_filename }}" alt="Foto profil {{ profile.nama }}">
+                </div>
+                <div class="profile-overview-copy">
+                    <p class="eyebrow">CHAPTER ONE</p>
+                    <h2 id="profile-name" data-no-translate>{{ profile.nama }}</h2>
+                    <p class="profile-username" data-no-translate>@{{ user.username }}</p>
+                    <p class="profile-status">
+                        {{ "Sedang mencari kecocokan" if profile.is_searching else "Pencarian sedang dijeda" }}
+                    </p>
+                </div>
+                <a class="btn btn-quiet profile-edit" href="/match#profile-form">Edit Profil</a>
+            </section>
+
+            <section class="profile-details" aria-label="Detail profil">
+                <article class="card profile-detail">
+                    <span>Tanggal lahir</span>
+                    <p data-no-translate>{{ profile.tanggal_lahir }}</p>
+                </article>
+                <article class="card profile-detail">
+                    <span>MBTI</span>
+                    <p data-no-translate>{{ profile.mbti }}</p>
+                </article>
+                <article class="card profile-detail">
+                    <span>Golongan darah</span>
+                    <p data-no-translate>{{ profile.golongan_darah }}</p>
+                </article>
+                <article class="card profile-detail">
+                    <span>Hobi utama</span>
+                    <p data-no-translate>{{ profile.hobi }}</p>
+                </article>
+                <article class="card profile-detail profile-expectation">
+                    <span>Tipe pasangan yang diharapkan</span>
+                    <p data-no-translate>{{ profile.ekspektasi }}</p>
+                </article>
+            </section>
+        {% else %}
+            <section class="card profile-empty">
+                <div class="profile-page-avatar profile-empty-avatar" aria-hidden="true">
+                    {{ user.username[0]|upper }}
+                </div>
+                <p class="eyebrow">CERITAMU MENUNGGU</p>
+                <h2>Profilmu belum dibuat</h2>
+                <p>Lengkapi kartu profilmu untuk mulai menemukan koneksi yang sefrekuensi.</p>
+                <a class="btn" href="/match#profile-form">Buat Profil</a>
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>

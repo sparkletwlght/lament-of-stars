@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Masuk - Lament of Stars</title>
+    <link rel="stylesheet" href="/static/style.css?v=button-underline-fix-v1">
+    <link rel="stylesheet" href="/static/animations.css">
+</head>
+<body class="theme-starry" data-atmosphere="starry">
+    {% include "components/navbar.html" %}
+    <main class="container auth-shell">
+        <section class="card auth-card fade-in-up">
+        <div class="auth-intro-panel">
+            <div class="auth-celestial-scene" aria-hidden="true">
+                <span class="auth-orbit auth-orbit-one"></span>
+                <span class="auth-orbit auth-orbit-two"></span>
+                <span class="auth-scene-moon">☾</span>
+                <span class="auth-scene-star auth-scene-star-one">✦</span>
+                <span class="auth-scene-star auth-scene-star-two">✧</span>
+            </div>
+            <header class="auth-heading">
+                <p class="eyebrow">WELCOME BACK</p>
+                <h1>Masuk ke Ruang Takdir</h1>
+                <p class="auth-description">Lanjutkan perjalananmu dan temui koneksi yang menantimu.</p>
+                <p class="auth-quote">Di bawah bulan yang sama, bintang menuntun takdir untuk saling menemukan.</p>
+            </header>
+        </div>
+        <div class="auth-form-panel">
+            {% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
+            {% if error %}<div class="alert">⚠️ {{ error }}</div>{% endif %}
+            <form class="auth-form" action="/login" method="post">
+                <label for="login-username">Username</label>
+                <input id="login-username" type="text" name="username" autocomplete="username" required>
+                <label for="login-password">Password</label>
+                <input id="login-password" type="password" name="password" autocomplete="current-password" required>
+                <button type="submit" class="btn auth-submit">Masuk</button>
+            </form>
+            <p class="auth-footer">Belum punya akun? <a href="/register">Daftar sekarang</a></p>
+        </div>
+        </section>
+    </main>
+    <script src="/static/animations.js"></script>
+</body>
+</html>

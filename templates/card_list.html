@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kartu Menunggu Jodoh - Lament of Stars</title>
+    <link rel="stylesheet" href="/static/style.css?v=visually-hidden-labels-v1">
+    <link rel="stylesheet" href="/static/animations.css">
+</head>
+<body class="theme-starry" data-atmosphere="starry">
+    {% include "components/navbar.html" %}
+    <main class="container admin-pending-page" data-admin-pending-page>
+        <header class="card admin-pending-hero">
+            <div>
+                <p class="eyebrow">ADMINISTRATOR · MATCH QUEUE</p>
+                <h1>Kartu Menunggu Jodoh</h1>
+                <p>Semua kartu pengguna yang masih berstatus pending. Informasi profil mengikuti data terbaru yang mereka unggah.</p>
+            </div>
+            <div class="admin-pending-actions">
+                <span class="admin-live-badge"><span aria-hidden="true"></span>{{ pending_cards|length }} kartu pending</span>
+                <button class="btn btn-quiet" type="button" data-refresh-pending>Perbarui data</button>
+                <a class="btn btn-quiet" href="/admin/profiles">Kelola profil pengguna</a>
+                <a class="btn btn-quiet" href="/admin">Kembali ke Panel Admin</a>
+            </div>
+        </header>
+
+        <section class="admin-pending-section" aria-labelledby="pending-cards-title">
+            <header class="admin-pending-heading">
+                <div>
+                    <p class="eyebrow">LIVE MATCH QUEUE</p>
+                    <h2 id="pending-cards-title">Antrean kartu pengguna</h2>
+                </div>
+                {% if pending_cards %}
+                    <label class="admin-profile-search">
+                        <span class="visually-hidden">Cari kartu pending</span>
+                        <input type="search" placeholder="Cari nama, akun, MBTI, atau hobi..." data-search-pending>
+                    </label>
+                {% endif %}
+            </header>
+
+            {% if pending_cards %}
+                <div class="pending-card-grid">
+                    {% for card in pending_cards %}
+                        <article class="card pending-user-card" data-pending-card
+                                 data-search="{{ card.username }} {{ card.nama }} {{ card.mbti }} {{ card.golongan_darah }} {{ card.hobi }} {{ card.ekspektasi }}"
+                                 style="animation-delay: {{ loop.index0 * 55 }}ms;">
+                            <header class="pending-user-card-heading">
+                                {% if card.foto_filename %}
+                                    <img class="admin-profile-avatar" src="/static/uploads/{{ card.foto_filename }}" alt="" loading="lazy"
+                                         data-admin-avatar-fallback="{{ (card.nama[0] if card.nama else '?')|upper }}">
+                                {% else %}
+                                    <span class="admin-profile-avatar admin-profile-avatar-fallback" aria-hidden="true">{{ card.nama[0]|upper }}</span>
+                                {% endif %}
+                                <div class="admin-profile-title">
+                                    <p>@{{ card.username }} · {{ card.email }}</p>
+                                    <h3>{{ card.nama }}</h3>
+                                </div>
+                                <span class="pending-card-status">Menunggu kandidat</span>
+                            </header>
+
+                            <div class="admin-profile-facts">
+                                <span><strong>{{ card.mbti }}</strong> MBTI</span>
+                                <span><strong>{{ card.golongan_darah }}</strong> Goldar</span>
+                                <span><strong>#{{ card.match_id }}</strong> ID kartu</span>
+                            </div>
+                            <dl class="pending-card-details">
+                                <div><dt>Tanggal lahir</dt><dd>{{ card.tanggal_lahir }}</dd></div>
+                                <div><dt>Hobi</dt><dd>{{ card.hobi }}</dd></div>
+                                <div><dt>Tipe ideal</dt><dd>{{ card.ekspektasi }}</dd></div>
+                                <div><dt>Pencarian</dt><dd>{{ "Aktif" if card.is_searching else "Dijeda" }}</dd></div>
+                                <div><dt>Masuk antrean</dt><dd>{{ card.queued_at }}</dd></div>
+                            </dl>
+                            <a class="pending-card-manage-link" href="/admin/profiles">Kelola data profil pengguna <span aria-hidden="true">→</span></a>
+                        </article>
+                    {% endfor %}
+                </div>
+                <p class="admin-profile-empty-search" data-no-pending-results hidden>Tidak ada kartu yang cocok dengan pencarian.</p>
+            {% else %}
+                <div class="card admin-profile-empty">
+                    <span aria-hidden="true">✧</span>
+                    <h3>Belum ada kartu yang menunggu</h3>
+                    <p>Kartu pengguna akan muncul di sini saat sistem belum menemukan kandidat yang sesuai.</p>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+    <script src="/static/admin-avatar-fallback.js?v=admin-avatar-fallback-v1" defer></script>
+    <script src="/static/admin-card-list.js?v=admin-pending-cards-v1" defer></script>
+    <script src="/static/animations.js" defer></script>
+</body>
+</html>

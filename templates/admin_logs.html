@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log Keamanan - Lament of Stars</title>
+    <link rel="stylesheet" href="/static/style.css?v=admin-security-logs-v2">
+    <link rel="stylesheet" href="/static/animations.css">
+</head>
+<body class="theme-starry" data-atmosphere="starry">
+    {% include "components/navbar.html" %}
+    <main class="container admin-pending-page admin-logs-page">
+        <header class="card admin-pending-hero">
+            <div>
+                <p class="eyebrow">ADMINISTRATOR · SECURITY MONITORING</p>
+                <h1>Log Keamanan</h1>
+                <p>Kelola riwayat audit secara terpisah. Filter berdasarkan severity atau unduh semua hasil dalam CSV.</p>
+            </div>
+            <div class="admin-pending-actions">
+                <a class="btn btn-quiet" href="/admin">Kembali ke Panel Admin</a>
+                <a class="btn admin-primary-action" href="/admin/logs/export{% if severity %}?severity={{ severity }}{% endif %}">
+                    Unduh CSV
+                </a>
+            </div>
+        </header>
+
+        <section class="admin-pending-section" aria-labelledby="admin-logs-heading">
+            <header class="admin-pending-heading">
+                <div>
+                    <p class="eyebrow">AUDIT HISTORY</p>
+                    <h2 id="admin-logs-heading">{{ total_logs }} log ditemukan</h2>
+                </div>
+                <form class="admin-logs-filter" action="/admin/logs" method="get">
+                    <div class="admin-logs-filter-field">
+                        <label for="admin-log-severity">Severity</label>
+                        <select id="admin-log-severity" name="severity">
+                            <option value="" {% if not severity %}selected{% endif %}>Semua severity</option>
+                            <option value="INFO" {% if severity == "INFO" %}selected{% endif %}>INFO</option>
+                            <option value="WARNING" {% if severity == "WARNING" %}selected{% endif %}>WARNING</option>
+                            <option value="CRITICAL" {% if severity == "CRITICAL" %}selected{% endif %}>CRITICAL</option>
+                        </select>
+                    </div>
+                    <div class="admin-logs-filter-actions">
+                        <button class="btn btn-quiet" type="submit">Terapkan</button>
+                        {% if severity %}
+                            <a class="btn btn-quiet" href="/admin/logs">Reset</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </header>
+
+            <div class="card admin-table-card">
+                <div class="admin-table-scroll">
+                    <table class="admin-data-table admin-audit-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Waktu</th>
+                                <th scope="col">Severity</th>
+                                <th scope="col">Event</th>
+                                <th scope="col">IP Address</th>
+                                <th scope="col">Target User</th>
+                                <th scope="col">Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                                <tr>
+                                    <td class="admin-id-cell">#{{ log.id }}</td>
+                                    <td class="admin-id-cell">{{ log.created_at }}</td>
+                                    <td class="sev-{{ log.severity }}">{{ log.severity }}</td>
+                                    <td><code>{{ log.event_type }}</code></td>
+                                    <td>{{ log.ip_address }}</td>
+                                    <td>{{ log.username_attempt or '-' }}</td>
+                                    <td>{{ log.description }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if not logs %}
+                    <p class="admin-table-empty">Belum ada log untuk filter ini.</p>
+                {% endif %}
+            </div>
+
+            <nav class="admin-logs-pagination" aria-label="Navigasi halaman log">
+                <span>Halaman {{ page }} dari {{ page_count }}</span>
+                <div>
+                    {% if page > 1 %}
+                        <a class="btn btn-quiet" href="/admin/logs?page={{ page - 1 }}{% if severity %}&amp;severity={{ severity }}{% endif %}">Sebelumnya</a>
+                    {% endif %}
+                    {% if page < page_count %}
+                        <a class="btn btn-quiet" href="/admin/logs?page={{ page + 1 }}{% if severity %}&amp;severity={{ severity }}{% endif %}">Berikutnya</a>
+                    {% endif %}
+                </div>
+            </nav>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chat Hub - Lament of Stars</title>
+    <link rel="stylesheet" href="/static/style.css?v=button-underline-fix-v1">
+    <link rel="stylesheet" href="/static/animations.css?v=chat-room-fix-2">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="theme-starry" data-atmosphere="{{ 'starry' if has_connections else 'rain' }}" x-data="amourApp({{ active_count }}, {})">
+    {% include "components/navbar.html" %}
+
+    <main class="container chat-hub">
+        <header class="match-intro chat-intro">
+            <div>
+                <p class="eyebrow">YOUR LITTLE CORNER OF THE UNIVERSE</p>
+                <h1>Ruang Chat<span class="heading-period">.</span></h1>
+                <p>Kenali koneksimu lewat percakapan yang nyata. Trial berlangsung 24 jam; Fixed menyimpan riwayat selama koneksi aktif.</p>
+                <p class="slot-indicator">{{ active_count }}/5 koneksi aktif</p>
+            </div>
+            <a class="btn btn-arrow hero-primary chat-return-link" href="/match">
+                <span class="btn-arrow-dot" aria-hidden="true"></span>
+                <span class="btn-arrow-label">Ruang Takdir</span>
+                <span class="btn-arrow-icon" aria-hidden="true">→</span>
+            </a>
+        </header>
+
+        {% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
+        {% for notification in notifications %}
+            <div class="alert alert-notification" role="status">✨ {{ notification.message }}</div>
+        {% endfor %}
+
+        <section class="card chat-hub-panel">
+            <div class="chat-tabs" role="tablist" aria-label="Kategori koneksi chat">
+                <button type="button" role="tab" :aria-selected="activeTab === 'trial'" :class="{ 'is-active': activeTab === 'trial' }" @click="activeTab = 'trial'">
+                    Trial Match <span class="tab-count">{{ trial_matches|length }}</span>
+                </button>
+                <button type="button" role="tab" :aria-selected="activeTab === 'fixed'" :class="{ 'is-active': activeTab === 'fixed' }" @click="activeTab = 'fixed'">
+                    Fixed Match <span class="tab-count">{{ fixed_matches|length }}</span>
+                </button>
+            </div>
+
+            <div x-show="activeTab === 'trial'" role="tabpanel">
+                <div class="chat-connection-list">
+                    {% for m in trial_matches %}
+                        <article class="chat-connection">
+                            <div class="connection-avatar" aria-hidden="true">{{ m.partner_name[:1] }}</div>
+                            <div class="connection-copy">
+                                <div class="connection-title">
+                                    <h2>{{ m.partner_name }}</h2>
+                                    <span class="badge badge-score">{{ m.compatibility_score }}% cocok</span>
+                                </div>
+                                <p>{{ m.partner_mbti }} &bull; Goldar {{ m.partner_goldar }}</p>
+                                <p class="countdown-text">⏳ <span class="live-timer" data-expires="{{ m.trial_expires_at.isoformat() if m.trial_expires_at else '' }}">Memuat waktu...</span></p>
+                            </div>
+                            <div class="connection-actions">
+                                <button type="button" class="btn btn-chat"
+                                        data-chat-trigger
+                                        data-chat-id="{{ m.id }}"
+                                        data-chat-user="{{ user.username }}"
+                                        data-chat-partner="{{ m.partner_name }}"
+                                        data-chat-mbti="{{ m.partner_mbti }}"
+                                        data-chat-goldar="{{ m.partner_goldar }}"
+                                        data-chat-score="{{ m.compatibility_score }}"
+                                        data-chat-type="trial"
+                                        data-chat-has-account="{{ 'true' if m.candidate_user_id is not none else 'false' }}"
+                                        data-chat-expires="{{ m.trial_expires_at.isoformat() if m.trial_expires_at else '' }}"
+                                        @click="openChat({{ m.id }}, {{ user.username|tojson }}, {{ m.partner_name|tojson }}, {{ m.partner_mbti|tojson }}, {{ m.partner_goldar|tojson }}, {{ m.compatibility_score }}, 'trial', {{ (m.candidate_user_id is not none)|tojson }})">
+                                    💬 Buka Chat
+                                </button>
+                                <button type="button" class="btn btn-fixed" @click="promoteMatch({{ m.id }})">💖 Jadikan Fixed</button>
+                                <button type="button" class="btn btn-danger" @click="removeConnection({{ m.id }}, {{ m.partner_name|tojson }})">💔 Depak</button>
+                            </div>
+                        </article>
+                    {% else %}
+                        <div class="empty-state chat-empty">
+                            <p class="eyebrow">A QUIET SKY, A LITTLE HOPE</p>
+                            <h2>Belum ada Trial Match aktif.</h2>
+                            <p>Ketika bintang yang cocok terhubung, jendela obrolan 24 jam akan muncul di sini.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div x-show="activeTab === 'fixed'" x-cloak role="tabpanel">
+                <div class="chat-connection-list">
+                    {% for m in fixed_matches %}
+                        <article class="chat-connection fixed-connection">
+                            <div class="connection-avatar" aria-hidden="true">{{ m.partner_name[:1] }}</div>
+                            <div class="connection-copy">
+                                <div class="connection-title">
+                                    <h2>{{ m.partner_name }}</h2>
+                                    <span class="badge badge-fixed">Terkoneksi</span>
+                                </div>
+                                <p>{{ m.partner_mbti }} &bull; Goldar {{ m.partner_goldar }}</p>
+                                <p class="meta-text">Riwayat chat tersimpan selama koneksi aktif.</p>
+                            </div>
+                            <div class="connection-actions">
+                                <button type="button" class="btn btn-chat"
+                                        data-chat-trigger
+                                        data-chat-id="{{ m.id }}"
+                                        data-chat-user="{{ user.username }}"
+                                        data-chat-partner="{{ m.partner_name }}"
+                                        data-chat-mbti="{{ m.partner_mbti }}"
+                                        data-chat-goldar="{{ m.partner_goldar }}"
+                                        data-chat-score="{{ m.compatibility_score }}"
+                                        data-chat-type="fixed"
+                                        data-chat-has-account="{{ 'true' if m.candidate_user_id is not none else 'false' }}"
+                                        data-chat-expires=""
+                                        @click="openChat({{ m.id }}, {{ user.username|tojson }}, {{ m.partner_name|tojson }}, {{ m.partner_mbti|tojson }}, {{ m.partner_goldar|tojson }}, {{ m.compatibility_score }}, 'fixed', {{ (m.candidate_user_id is not none)|tojson }})">
+                                    💬 Buka Chat
+                                </button>
+                                {% if m.candidate_user_id is not none %}
+                                    <button type="button" class="btn btn-contact" @click="shareContact({{ m.id }})">🤝 Bagikan Kontak</button>
+                                {% endif %}
+                                <button type="button" class="btn btn-danger" @click="removeConnection({{ m.id }}, {{ m.partner_name|tojson }})">Hapus Koneksi</button>
+                            </div>
+                        </article>
+                    {% else %}
+                        <div class="empty-state chat-empty">
+                            <p class="eyebrow">A PROMISE UNDER THE STARS</p>
+                            <h2>Belum ada Fixed Match.</h2>
+                            <p>Jika sebuah Trial Match terasa tepat, jadikan koneksi tetap untuk menyimpan riwayat chat.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </main>
+
+    {% include "components/chat_modal.html" %}
+    <script src="/static/animations.js?v=destiny-insights-v1"></script>
+</body>
+</html>

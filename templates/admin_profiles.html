@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kartu Profil Pengguna - Lament of Stars</title>
+    <link rel="stylesheet" href="/static/style.css?v=admin-buttons-profile-directory-v4">
+    <link rel="stylesheet" href="/static/animations.css">
+</head>
+<body class="theme-starry" data-atmosphere="starry">
+    {% include "components/navbar.html" %}
+    <main class="container admin-profiles-page" data-admin-profile-page>
+        <header class="card admin-profiles-hero">
+            <div>
+                <p class="eyebrow">ADMINISTRATOR · USER DATA</p>
+                <h1>Kartu Profil Pengguna</h1>
+                <p>Daftar profil pengguna ditampilkan terpisah dari kartu pasangan dan match. Setiap kartu di bawah mewakili satu profil pengguna.</p>
+            </div>
+            <div class="admin-profiles-hero-actions">
+                <span class="admin-live-badge"><span aria-hidden="true"></span>{{ profiles|length }} profil tersimpan</span>
+                <button class="btn btn-quiet" type="button" data-admin-profile-refresh>Perbarui data</button>
+                <a class="btn btn-quiet" href="/admin/card-list">Lihat kartu pending</a>
+                <a class="btn btn-quiet" href="/admin">Kembali ke Panel Admin</a>
+            </div>
+        </header>
+
+        <details class="card admin-create-profile">
+            <summary>Tambah profil ke akun yang belum memilikinya ({{ users_without_profile|length }})</summary>
+            {% if users_without_profile %}
+                <p class="admin-profile-help">Profil baru akan langsung masuk ke kumpulan kartu dan dapat dipakai dalam pencarian kecocokan.</p>
+                <form action="/admin/profiles/create" method="post" enctype="multipart/form-data" data-admin-profile-create>
+                    <div class="admin-profile-form-grid">
+                        <div>
+                            <label for="profile-target-user">Akun pengguna</label>
+                            <select id="profile-target-user" name="target_user_id" required>
+                                {% for account in users_without_profile %}
+                                    <option value="{{ account.id }}">{{ account.username }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="profile-create-name">Nama panggilan</label>
+                            <input id="profile-create-name" name="nama" maxlength="100" required>
+                        </div>
+                        <div>
+                            <label for="profile-create-birthdate">Tanggal lahir</label>
+                            <input id="profile-create-birthdate" name="tanggal_lahir" placeholder="DD-MM-YYYY" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" required>
+                        </div>
+                        <div>
+                            <label for="profile-create-mbti">MBTI</label>
+                            <select id="profile-create-mbti" name="mbti" required>
+                                {% for type in mbti_types %}
+                                    <option value="{{ type }}">{{ type }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="profile-create-blood">Golongan darah</label>
+                            <select id="profile-create-blood" name="golongan_darah" required>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="AB">AB</option>
+                                <option value="O">O</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="profile-create-hobby">Hobi utama</label>
+                            <input id="profile-create-hobby" name="hobi" maxlength="100" required>
+                        </div>
+                        <div class="admin-profile-form-wide">
+                            <label for="profile-create-expectation">Tipe pasangan yang diharapkan</label>
+                            <textarea id="profile-create-expectation" name="ekspektasi" rows="3" maxlength="2000" required></textarea>
+                        </div>
+                        <div class="admin-profile-form-wide">
+                            <label for="profile-create-photo">Foto profil (JPG, PNG, GIF, WEBP · maks. 5 MB)</label>
+                            <input id="profile-create-photo" type="file" name="foto" accept=".jpg,.jpeg,.png,.gif,.webp" required>
+                        </div>
+                    </div>
+                    <p class="admin-profile-message" data-admin-profile-create-status role="status" aria-live="polite"></p>
+                    <button class="btn" type="submit">Buat kartu profil</button>
+                </form>
+            {% else %}
+                <p class="admin-profile-help">Semua akun pengguna sudah memiliki profil.</p>
+            {% endif %}
+        </details>
+
+        <section class="admin-profile-section" aria-labelledby="admin-profiles-title">
+            <header class="admin-profile-section-heading">
+                <div>
+                    <p class="eyebrow">LIVE PROFILE DIRECTORY</p>
+                    <h2 id="admin-profiles-title">Semua Profil Pengguna</h2>
+                </div>
+                <label class="admin-profile-search">
+                    <span class="visually-hidden">Cari kartu profil</span>
+                    <input type="search" placeholder="Cari nama, akun, MBTI, atau hobi..." data-admin-profile-search>
+                </label>
+            </header>
+
+            {% if profiles %}
+                <div class="admin-profile-grid" data-admin-profile-grid>
+                    {% for profile in profiles %}
+                        <article class="card admin-profile-card" data-profile-card
+                                 data-search="{{ profile.username }} {{ profile.nama }} {{ profile.mbti }} {{ profile.hobi }} {{ profile.golongan_darah }} {{ profile.ekspektasi }}"
+                                 style="animation-delay: {{ loop.index0 * 55 }}ms;">
+                            <header class="admin-profile-card-heading">
+                                {% if profile.foto_filename %}
+                                    <img class="admin-profile-avatar" src="/static/uploads/{{ profile.foto_filename }}" alt="" loading="lazy"
+                                         data-admin-avatar-fallback="{{ (profile.nama[0] if profile.nama else '?')|upper }}">
+                                {% else %}
+                                    <span class="admin-profile-avatar admin-profile-avatar-fallback" aria-hidden="true">{{ profile.nama[0]|upper }}</span>
+                                {% endif %}
+                                <div class="admin-profile-title">
+                                    <p>@{{ profile.username }} · {{ profile.email }}</p>
+                                    <h3>{{ profile.nama }}</h3>
+                                </div>
+                                <span class="admin-profile-status-pill{% if not profile.is_searching %} is-paused{% endif %}">
+                                    {{ "Mencari" if profile.is_searching else "Dijeda" }}
+                                </span>
+                            </header>
+
+                            <div class="admin-profile-facts">
+                                <span><strong>{{ profile.mbti }}</strong> MBTI</span>
+                                <span><strong>{{ profile.golongan_darah }}</strong> Goldar</span>
+                                <span><strong>{{ profile.active_matches }}</strong> koneksi aktif</span>
+                            </div>
+                            <p class="admin-profile-hobby"><span>Hobi</span>{{ profile.hobi }}</p>
+                            <p class="admin-profile-expectation"><span>Tipe ideal</span>{{ profile.ekspektasi }}</p>
+
+                            <details class="admin-profile-manage">
+                                <summary>Edit data profil</summary>
+                                <form class="admin-profile-edit-form" data-profile-id="{{ profile.id }}">
+                                    <label for="profile-name-{{ profile.id }}">Nama panggilan</label>
+                                    <input id="profile-name-{{ profile.id }}" name="nama" value="{{ profile.nama }}" maxlength="100" required>
+                                    <label for="profile-date-{{ profile.id }}">Tanggal lahir</label>
+                                    <input id="profile-date-{{ profile.id }}" name="tanggal_lahir" value="{{ profile.tanggal_lahir }}" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" required>
+                                    <div class="admin-profile-form-grid">
+                                        <div>
+                                            <label for="profile-mbti-{{ profile.id }}">MBTI</label>
+                                            <select id="profile-mbti-{{ profile.id }}" name="mbti" required>
+                                                {% for type in mbti_types %}
+                                                    <option value="{{ type }}" {% if type == profile.mbti %}selected{% endif %}>{{ type }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label for="profile-blood-{{ profile.id }}">Golongan darah</label>
+                                            <select id="profile-blood-{{ profile.id }}" name="golongan_darah" required>
+                                                {% for blood_type in ("A", "B", "AB", "O") %}
+                                                    <option value="{{ blood_type }}" {% if blood_type == profile.golongan_darah %}selected{% endif %}>{{ blood_type }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <label for="profile-hobby-{{ profile.id }}">Hobi utama</label>
+                                    <input id="profile-hobby-{{ profile.id }}" name="hobi" value="{{ profile.hobi }}" maxlength="100" required>
+                                    <label for="profile-expectation-{{ profile.id }}">Tipe ideal</label>
+                                    <textarea id="profile-expectation-{{ profile.id }}" name="ekspektasi" rows="3" maxlength="2000" required>{{ profile.ekspektasi }}</textarea>
+                                    <label class="admin-profile-search-toggle">
+                                        <input type="checkbox" name="is_searching" value="true" {% if profile.is_searching %}checked{% endif %}>
+                                        Aktif dalam pencarian
+                                    </label>
+                                    <p class="admin-profile-message" data-admin-profile-status role="status" aria-live="polite"></p>
+                                    <div class="admin-profile-actions">
+                                        <button class="btn" type="submit">Simpan perubahan</button>
+                                        <button class="btn btn-danger admin-profile-delete" type="button" data-delete-profile="{{ profile.id }}" data-profile-name="{{ profile.nama }}">Hapus profil</button>
+                                    </div>
+                                </form>
+                                <p class="admin-profile-help">Menghapus profil tidak menghapus akun atau riwayat kecocokan yang sudah terbentuk.</p>
+                            </details>
+                        </article>
+                    {% endfor %}
+                </div>
+                <p class="admin-profile-empty-search" data-admin-profile-empty hidden>Tidak ada kartu yang cocok dengan pencarian.</p>
+            {% else %}
+                <div class="card admin-profile-empty">
+                    <span aria-hidden="true">✧</span>
+                    <h3>Belum ada kartu profil pengguna</h3>
+                    <p>Profil yang dibuat pengguna akan muncul di sini untuk dikelola.</p>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+    <script src="/static/admin-avatar-fallback.js?v=admin-avatar-fallback-v1" defer></script>
+    <script src="/static/admin-profiles.js?v=admin-profile-cards-v1" defer></script>
+    <script src="/static/animations.js" defer></script>
+</body>
+</html>

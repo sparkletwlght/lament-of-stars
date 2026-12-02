@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Command Center - Lament of Stars</title>
+    <link rel="stylesheet" href="/static/style.css?v=admin-security-logs-v3">
+    <link rel="stylesheet" href="/static/animations.css">
+</head>
+<body class="theme-starry" data-atmosphere="starry">
+    {% include "components/navbar.html" %}
+    {% set pending_count = all_matches|selectattr("match_status", "equalto", "PENDING")|list|length %}
+
+    <main class="container admin-dashboard">
+        <header class="card admin-dashboard-hero">
+            <div class="admin-dashboard-intro">
+                <p class="admin-dashboard-eyebrow"><span aria-hidden="true"></span>ADMINISTRATOR · CELESTIAL COMMAND</p>
+                <h1>Administrator Command Center</h1>
+                <p>Kelola kartu takdir pengguna, pantau antrean pencocokan, dan tinjau aktivitas keamanan dalam satu ruang kendali.</p>
+            </div>
+            <div class="admin-dashboard-actions">
+                <button class="btn admin-primary-action" type="button" data-open-card-drawer>
+                    <span aria-hidden="true">＋</span> Kurasi Kartu Manual
+                </button>
+                <a class="btn btn-quiet" href="/admin/profiles">Direktori Profil</a>
+                <a class="btn btn-quiet" href="/admin/card-list">Antrean Pending</a>
+            </div>
+        </header>
+
+        <section class="admin-kpi-grid" aria-label="Ringkasan sistem">
+            <article class="card admin-kpi-card">
+                <div class="admin-kpi-label"><span>Total Kartu Match</span><span class="admin-kpi-icon" aria-hidden="true">✦</span></div>
+                <strong class="admin-kpi-value">{{ all_matches|length }}</strong>
+                <p>Seluruh kartu match yang tersimpan</p>
+            </article>
+            <article class="card admin-kpi-card">
+                <div class="admin-kpi-label"><span>Kartu Menunggu Jodoh</span><span class="admin-kpi-icon" aria-hidden="true">◌</span></div>
+                <strong class="admin-kpi-value">{{ pending_count }}</strong>
+                <p><a href="/admin/card-list">Lihat kartu dalam antrean</a></p>
+            </article>
+            <article class="card admin-kpi-card">
+                <div class="admin-kpi-label"><span>Akun Pengguna</span><span class="admin-kpi-icon" aria-hidden="true">✧</span></div>
+                <strong class="admin-kpi-value">{{ all_users|length }}</strong>
+                <p>Akun pengguna yang dapat dikelola</p>
+            </article>
+            <article class="card admin-kpi-card">
+                <div class="admin-kpi-label"><span>PDKT Sementara</span><span class="admin-kpi-icon" aria-hidden="true">◷</span></div>
+                <strong class="admin-kpi-value">{{ trial_match_count }}</strong>
+                <p>Trial Match yang sedang aktif</p>
+            </article>
+            <article class="card admin-kpi-card">
+                <div class="admin-kpi-label"><span>Pertemanan Tetap</span><span class="admin-kpi-icon" aria-hidden="true">✧</span></div>
+                <strong class="admin-kpi-value">{{ fixed_match_count }}</strong>
+                <p>Fixed Match yang masih terhubung</p>
+            </article>
+        </section>
+
+        <p class="card admin-privacy-note">
+            Isi percakapan bersifat privat dan tidak ditampilkan di panel admin. Trial chat dihapus otomatis setelah 24 jam; riwayat Fixed Match dipertahankan selama koneksi aktif.
+        </p>
+
+        <section class="admin-dashboard-section" aria-labelledby="admin-matches-title">
+            <header class="admin-section-heading">
+                <div>
+                    <p class="admin-dashboard-eyebrow">LIVE MATCH ARCHIVE</p>
+                    <h2 id="admin-matches-title">Seluruh Kartu Match</h2>
+                </div>
+                <div class="admin-table-controls">
+                    <label class="admin-search-control">
+                        <span class="visually-hidden">Cari akun atau pasangan</span>
+                        <input type="search" placeholder="Cari akun atau pasangan..." data-admin-match-search>
+                    </label>
+                    <label class="visually-hidden" for="admin-score-filter">Filter skor kecocokan</label>
+                    <select id="admin-score-filter" data-admin-score-filter>
+                        <option value="all">Semua Skor AI</option>
+                        <option value="high">Kecocokan Tinggi (≥ 70%)</option>
+                        <option value="low">Kecocokan Rendah (&lt; 20%)</option>
+                    </select>
+                </div>
+            </header>
+
+            <div class="card admin-table-card">
+                <div class="admin-table-scroll">
+                    <table class="admin-data-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Pemilik Akun</th>
+                                <th scope="col">Pasangan Takdir</th>
+                                <th scope="col">Skor AI</th>
+                                <th scope="col">Status</th>
+                                <th scope="col" class="admin-action-cell">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for match in all_matches %}
+                                <tr data-admin-match-row
+                                    data-search="{{ match.owner_username }} {{ match.nama }} {{ match.matched_partner_name }} {{ match.matched_partner_mbti }}"
+                                    data-score="{{ match.compatibility_score|default(0)|float }}">
+                                    <td class="admin-id-cell">#{{ match.id }}</td>
+                                    <td>
+                                        <span class="admin-owner-name">{{ match.owner_username }}</span>
+                                        <span class="admin-secondary-text">{{ match.nama }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="admin-owner-name">{{ match.matched_partner_name }}</span>
+                                        <span class="admin-secondary-text">{{ match.matched_partner_mbti }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="admin-score-cell">
+                                            <progress class="admin-score-progress" value="{{ match.compatibility_score|default(0)|float }}" max="100">{{ match.compatibility_score }}%</progress>
+                                            <span>{{ match.compatibility_score }}%</span>
+                                        </div>
+                                    </td>
+                                    <td><span class="admin-match-status">{{ match.match_status }}</span></td>
+                                    <td class="admin-action-cell">
+                                        <button class="btn btn-danger admin-delete-button" type="button" data-delete-match="{{ match.id }}">
+                                            Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="admin-table-empty" data-admin-match-empty {% if all_matches %}hidden{% endif %}>
+                    {% if all_matches %}Tidak ada kartu match yang sesuai dengan filter.{% else %}Belum ada kartu match untuk ditampilkan.{% endif %}
+                </p>
+            </div>
+        </section>
+
+        <section class="card admin-log-shortcut" aria-labelledby="admin-audit-title">
+            <div>
+                <p class="admin-dashboard-eyebrow">SECURITY MONITORING</p>
+                <h2 id="admin-audit-title">Log Keamanan</h2>
+                <p>Riwayat log lengkap, filter severity, dan unduhan CSV tersedia di halaman terpisah.</p>
+            </div>
+            <a class="btn btn-quiet" href="/admin/logs">Buka Log Keamanan</a>
+        </section>
+    </main>
+
+    <dialog class="admin-curation-dialog" aria-labelledby="admin-curation-title" data-admin-card-dialog>
+        <header class="admin-drawer-header">
+            <div>
+                <p class="admin-dashboard-eyebrow">MANUAL CURATION</p>
+                <h2 id="admin-curation-title">Tambah Kartu Takdir Manual</h2>
+            </div>
+            <button class="admin-drawer-close" type="button" aria-label="Tutup" data-close-card-drawer>×</button>
+        </header>
+        <form action="/admin/card/create" method="post" class="admin-curation-form">
+            {% if all_users %}
+                <div class="admin-form-grid">
+                    <div class="admin-form-field admin-form-wide">
+                        <label for="admin-target-user">Pilih Akun Pengguna Tujuan</label>
+                        <select id="admin-target-user" name="target_user_id" required>
+                            {% for account in all_users %}
+                                <option value="{{ account.id }}">{{ account.username }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="admin-card-name">Nama Pengguna di Kartu</label>
+                        <input id="admin-card-name" type="text" name="nama" required>
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="admin-card-birthdate">Tanggal Lahir (dd-mm-yy)</label>
+                        <input id="admin-card-birthdate" type="text" name="tanggal_lahir" placeholder="12-08-05" required>
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="admin-card-mbti">MBTI User</label>
+                        <select id="admin-card-mbti" name="mbti" required>
+                            {% for type in mbti_types %}
+                                <option value="{{ type }}" {% if type == "INFJ" %}selected{% endif %}>{{ type }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="admin-card-blood">Golongan Darah User</label>
+                        <input id="admin-card-blood" type="text" name="golongan_darah" placeholder="A" required>
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="admin-card-hobby">Hobi</label>
+                        <input id="admin-card-hobby" type="text" name="hobi" required>
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="admin-partner-name">Nama Pasangan Rekomendasi</label>
+                        <input id="admin-partner-name" type="text" name="partner_name" required>
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="admin-partner-mbti">MBTI Pasangan</label>
+                        <select id="admin-partner-mbti" name="partner_mbti" required>
+                            {% for type in mbti_types %}
+                                <option value="{{ type }}" {% if type == "ENFJ" %}selected{% endif %}>{{ type }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="admin-partner-blood">Golongan Darah Pasangan</label>
+                        <input id="admin-partner-blood" type="text" name="partner_goldar" placeholder="O" required>
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="admin-partner-birthdate">Tanggal Lahir Pasangan (dd-mm-yyyy)</label>
+                        <input id="admin-partner-birthdate" type="text" name="partner_tanggal_lahir" placeholder="12-08-2005" required>
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="admin-partner-hobby">Hobi Pasangan</label>
+                        <input id="admin-partner-hobby" type="text" name="partner_hobi" required>
+                    </div>
+                    <div class="admin-form-field admin-form-wide">
+                        <label for="admin-partner-bio">Deskripsi Singkat Pasangan</label>
+                        <textarea id="admin-partner-bio" name="partner_bio" rows="3" required></textarea>
+                    </div>
+                    <div class="admin-form-field admin-form-wide">
+                        <label for="admin-card-expectation">Catatan Ekspektasi</label>
+                        <input id="admin-card-expectation" type="text" name="ekspektasi" value="Dikurasi langsung oleh Mak Comblang Admin" required>
+                    </div>
+                </div>
+                <p class="admin-secondary-text">Persentase kecocokan dihitung otomatis oleh model berdasarkan data kedua profil.</p>
+                <footer class="admin-drawer-actions">
+                    <button class="btn btn-quiet" type="button" data-close-card-drawer>Batal</button>
+                    <button class="btn admin-primary-action" type="submit">Simpan Kartu ke Akun Pengguna</button>
+                </footer>
+            {% else %}
+                <p class="admin-no-users-message">Belum ada akun pengguna tujuan. Kartu manual belum dapat dibuat.</p>
+                <footer class="admin-drawer-actions">
+                    <button class="btn btn-quiet" type="button" data-close-card-drawer>Tutup</button>
+                </footer>
+            {% endif %}
+        </form>
+    </dialog>
+
+    <script src="/static/admin-dashboard.js?v=admin-command-center-v2" defer></script>
+    <script src="/static/animations.js" defer></script>
+</body>
+</html>

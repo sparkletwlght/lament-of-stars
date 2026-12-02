@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Prediksi AI - Lament of Stars</title>
+    <link rel="stylesheet" href="/static/style.css?v=admin-ai-predictions-v1">
+    <link rel="stylesheet" href="/static/animations.css">
+</head>
+<body class="theme-starry" data-atmosphere="starry">
+    {% include "components/navbar.html" %}
+    <main class="container admin-ai-page">
+        <header class="card admin-pending-hero admin-ai-hero">
+            <div>
+                <p class="eyebrow">ADMINISTRATOR · AI MATCH INSIGHTS</p>
+                <h1>Prediksi Kecocokan AI</h1>
+                <p>Pilih profil aktif untuk melihat kandidat lain berdasarkan prediksi model matchmaking v2.</p>
+            </div>
+            <span class="admin-ai-model-badge"><span aria-hidden="true">✦</span> Logistic Regression · v2</span>
+        </header>
+
+        <section class="card admin-ai-selector" aria-label="Pilih profil pengguna">
+            <form action="/admin/ai-predictions" method="get">
+                <div>
+                    <label for="ai-owner-profile">Profil yang dicari</label>
+                    <select id="ai-owner-profile" name="user_id" required {% if not profiles %}disabled{% endif %}>
+                        {% for profile in profiles %}
+                            <option value="{{ profile.id }}" {% if owner_profile and profile.id == owner_profile.id %}selected{% endif %}>
+                                {{ profile.nama }} · @{{ profile.username }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button class="btn admin-primary-action" type="submit" {% if not profiles %}disabled{% endif %}>
+                    Lihat prediksi
+                </button>
+            </form>
+        </section>
+
+        {% if owner_profile %}
+            <section class="admin-ai-results" aria-labelledby="admin-ai-results-title">
+                <header class="admin-ai-results-heading">
+                    <div>
+                        <p class="eyebrow">HASIL PEMERINGKATAN</p>
+                        <h2 id="admin-ai-results-title">Kandidat untuk {{ owner_profile.nama }}</h2>
+                        <p>@{{ owner_profile.username }} · {{ predictions|length }} profil aktif dibandingkan</p>
+                    </div>
+                </header>
+
+                {% if predictions %}
+                    <div class="admin-ai-grid">
+                        {% for candidate in predictions %}
+                            <article class="card admin-ai-candidate" style="animation-delay: {{ loop.index0 * 35 }}ms;">
+                                <div class="admin-ai-candidate-heading">
+                                    <span class="admin-profile-avatar admin-profile-avatar-fallback" aria-hidden="true">{{ candidate.nama[0]|upper }}</span>
+                                    <div class="admin-profile-title">
+                                        <p>@{{ candidate.username }} · {{ candidate.mbti }}</p>
+                                        <h3>{{ candidate.nama }}</h3>
+                                    </div>
+                                    <strong class="admin-ai-score">{{ "%.1f"|format(candidate.percentage) }}%</strong>
+                                </div>
+                                <div class="admin-ai-progress" role="img"
+                                     aria-label="Prediksi kecocokan {{ "%.1f"|format(candidate.percentage) }} persen">
+                                    <span style="width: {{ candidate.percentage }}%;"></span>
+                                </div>
+                                <div class="admin-profile-facts">
+                                    <span><strong>{{ candidate.golongan_darah }}</strong> Goldar</span>
+                                    <span><strong>{{ candidate.goldar_feature_score }}</strong> Skor goldar</span>
+                                    <span>{{ candidate.goldar_archetype }}</span>
+                                    <span><strong>{{ candidate.hobi }}</strong></span>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="card admin-profile-empty">
+                        <h3>Belum ada kandidat lain yang aktif</h3>
+                        <p>Prediksi akan tersedia saat ada profil pengguna lain yang ikut mencari.</p>
+                    </div>
+                {% endif %}
+            </section>
+        {% else %}
+            <div class="card admin-profile-empty">
+                <h3>Belum ada profil yang aktif mencari</h3>
+                <p>Profil dengan status pencarian aktif akan muncul di halaman ini.</p>
+            </div>
+        {% endif %}
+
+        <p class="admin-ai-disclaimer">
+            Persentase adalah probabilitas prediksi model dari fitur profil v2, bukan kepastian hubungan atau ukuran ilmiah.
+            Halaman ini hanya membaca profil dan tidak mengakses isi chat.
+        </p>
+    </main>
+</body>
+</html>

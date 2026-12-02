@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Daftar - Lament of Stars</title>
+    <link rel="stylesheet" href="/static/style.css?v=button-underline-fix-v1">
+    <link rel="stylesheet" href="/static/animations.css">
+</head>
+<body class="theme-starry">
+    {% include "components/navbar.html" %}
+    <main class="container auth-shell">
+        <section class="card auth-card fade-in-up">
+        <div class="auth-intro-panel">
+            <div class="auth-celestial-scene" aria-hidden="true">
+                <span class="auth-orbit auth-orbit-one"></span>
+                <span class="auth-orbit auth-orbit-two"></span>
+                <span class="auth-scene-moon">☾</span>
+                <span class="auth-scene-star auth-scene-star-one">✦</span>
+                <span class="auth-scene-star auth-scene-star-two">✧</span>
+            </div>
+            <header class="auth-heading">
+                <p class="eyebrow">A NEW CHAPTER BEGINS</p>
+                <h1>Mulai Pencarian Takdirmu</h1>
+                <p class="auth-description">Buat akun untuk memulai perjalananmu di Lament of Stars.</p>
+                <p class="auth-quote">Di bawah bulan yang sama, bintang menuntun takdir untuk saling menemukan.</p>
+            </header>
+        </div>
+        <div class="auth-form-panel">
+            {% if error %}<div class="alert">⚠️ {{ error }}</div>{% endif %}
+            <form class="auth-form" action="/register" method="post">
+                <label for="register-username">Username</label>
+                <input id="register-username" type="text" name="username" value="{{ username or '' }}" autocomplete="username" required>
+                <label for="register-email">Email</label>
+                <input id="register-email" type="email" name="email" value="{{ email or '' }}" autocomplete="email" required>
+                <label for="register-password">Password</label>
+                <input id="register-password" type="password" name="password" minlength="12" autocomplete="new-password"
+                       pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s]).{12,}"
+                       title="Minimal 12 karakter, dengan huruf besar, huruf kecil, angka, dan simbol."
+                       aria-describedby="password-rules" required>
+                <small class="field-hint" id="password-rules">
+                    Minimal 12 karakter, berisi huruf besar, huruf kecil, angka, dan simbol.
+                </small>
+                <button type="submit" class="btn auth-submit">Buat Akun</button>
+            </form>
+            <p class="auth-footer">Sudah punya akun? <a href="/login">Masuk di sini</a></p>
+        </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<nav class="navbar" aria-label="Navigasi utama">
+    <a class="brand" href="/" aria-label="Lament of Stars, halaman utama">
+        {% include "components/logo.html" %}
+        <span class="brand-name">LAMENT OF STARS</span>
+    </a>
+    <div class="nav-links">
+        <a href="/">Beranda</a>
+        {% if user %}
+            {% if user.role == "admin" %}
+                <a href="/admin">Panel Admin</a>
+                <a href="/admin/ai-predictions">Prediksi AI</a>
+            {% else %}
+                <a href="/match">Ruang Takdir</a>
+                <a href="/chat" aria-label="Chat">
+                    <span aria-hidden="true"></span>
+                    Chat ({{ chat_count|default(0) }}/5){% if unread_notifications|default(0) %} <span class="notification-badge">{{ unread_notifications }}</span>{% endif %}
+                </a>
+            {% endif %}
+        {% else %}
+            <a href="/login">Masuk</a>
+            <a class="nav-cta" href="/register">Mulai kisah</a>
+        {% endif %}
+        <div class="nav-utilities">
+            <details class="language-picker">
+                <summary aria-label="Pilih bahasa" title="Pilih bahasa">
+                    <svg class="language-picker-symbol" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M3.5 9h17M3.5 15h17M12 3c2.3 2.5 3.4 5.5 3.4 9s-1.1 6.5-3.4 9c-2.3-2.5-3.4-5.5-3.4-9S9.7 5.5 12 3Z" />
+                    </svg>
+                </summary>
+                <div class="picker-menu language-picker-menu" role="group" aria-label="Pilihan bahasa">
+                    <button type="button" data-language-choice="id" aria-pressed="true">Bahasa Indonesia</button>
+                    <button type="button" data-language-choice="en" aria-pressed="false">English</button>
+                </div>
+            </details>
+            <button type="button" class="theme-toggle-icon" data-theme-toggle
+                    aria-label="Ganti tema warna" title="Celestial Gold">
+                <svg class="theme-toggle-symbol" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <g class="theme-symbol theme-symbol-sun">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2.5v2.2M12 19.3v2.2M21.5 12h-2.2M4.7 12H2.5M18.72 5.28l-1.56 1.56M6.84 17.16l-1.56 1.56M18.72 18.72l-1.56-1.56M6.84 6.84 5.28 5.28" />
+                    </g>
+                    <g class="theme-symbol theme-symbol-moon">
+                        <path d="M19.2 15.1A8 8 0 0 1 8.9 4.8 8.5 8.5 0 1 0 19.2 15.1Z" />
+                        <path d="M16.5 4v3M15 5.5h3" />
+                    </g>
+                    <g class="theme-symbol theme-symbol-star">
+                        <path d="m12 2.8 2.35 6.85 6.85 2.35-6.85 2.35L12 21.2l-2.35-6.85L2.8 12l6.85-2.35L12 2.8Z" />
+                        <path d="M19 3.5v3M17.5 5h3" />
+                    </g>
+                </svg>
+            </button>
+        </div>
+        {% if user %}
+            <a class="nav-profile" href="{{ '/admin' if user.role == 'admin' else '/profile' }}"
+               aria-label="{{ 'Buka panel admin' if user.role == 'admin' else 'Buka profil' }}"
+               title="{{ 'Panel Admin' if user.role == 'admin' else 'Profil' }}">
+                <span class="nav-profile-avatar">
+                    {% if nav_profile and nav_profile.foto_filename %}
+                        <img src="/static/uploads/{{ nav_profile.foto_filename }}" alt="">
+                    {% else %}
+                        <span aria-hidden="true">{{ (nav_profile.nama[0] if nav_profile and nav_profile.nama else user.username[0])|upper }}</span>
+                    {% endif %}
+                </span>
+            </a>
+            <a class="nav-cta nav-logout" href="/logout" title="Keluar">
+                <span class="nav-logout-label">Keluar</span>
+                <svg class="nav-logout-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M8 3.5H5A1.5 1.5 0 0 0 3.5 5v10A1.5 1.5 0 0 0 5 16.5h3M7 10h6.5M10 6.5l3.5 3.5-3.5 3.5" />
+                </svg>
+            </a>
+        {% endif %}
+    </div>
+</nav>
+<script src="/static/theme-switcher.js?v=theme-trio-v2" defer></script>
+<script src="/static/language-switcher.js?v=language-toggle-v7" defer></script>
