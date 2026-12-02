@@ -2582,3 +2582,120 @@ async def admin_create_card(
 async def contact(request: Request):
     user = request.session.get("user")
     return templates.TemplateResponse(request, "contact.html", {"user": user, **nav_context(user)})
+
+
+def ensure_contact_messages_table(cursor):
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS contact_messages (
+            id SERIAL PRIMARY KEY,
+            session_key VARCHAR(128) NOT NULL,
+            sender_name VARCHAR(100) NOT NULL,
+            sender_role VARCHAR(20) NOT NULL DEFAULT 'user',
+            message TEXT NOT NULL,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+
+def resolve_contact_session_key(request: Request, user: dict | None) -> str:
+    if user:
+        return f"user:{user['id']}"
+    guest_key = request.session.get("contact_guest_key")
+    if not guest_key:
+        guest_key = f"guest:{uuid.uuid4().hex}"
+        request.session["contact_guest_key"] = guest_key
+    return guest_key
+
+
+@app.get("/api/contact-chat")
+async def get_contact_chat(request: Request):
+    user = request.session.get("user")
+    session_key = resolve_contact_session_key(request, user)
+    conn = get_db()
+    cursor = conn.cursor()
+    try:
+        ensure_contact_messages_table(cursor)
+        conn.commit()
+        if user and user.get("role") == "admin":
+            cursor.execute("""
+                SELECT id, session_key, sender_name, sender_role, message, created_at
+                FROM contact_messages
+                ORDER BY id DESC
+                LIMIT 100
+            """)
+            rows = list(reversed(cursor.fetchall()))
+        else:
+            cursor.execute("""
+                SELECT id, session_key, sender_name, sender_role, message, created_at
+                FROM contact_messages
+                WHERE session_key = %s
+                ORDER BY id ASC
+            """, (session_key,))
+            rows = cursor.fetchall()
+    finally:
+        cursor.close()
+        conn.close()
+
+    return JSONResponse(content={
+        "messages": [
+            {
+                "id": row["id"],
+                "session_key": row["session_key"],
+                "sender_name": row["sender_name"],
+                "sender_role": row["sender_role"],
+                "message": row["message"],
+                "created_at": row["created_at"].isoformat() if row.get("created_at") else "",
+            }
+            for row in rows
+        ]
+    })
+
+
+@app.post("/api/contact-chat")
+async def post_contact_chat(request: Request):
+    user = request.session.get("user")
+    payload = await request.json()
+    message = str(payload.get("message") or "").strip()
+    if not message:
+        return JSONResponse(status_code=422, content={"error": "Pesan tidak boleh kosong."})
+    if len(message) > 1000:
+        return JSONResponse(status_code=422, content={"error": "Pesan maksimal 1000 karakter."})
+
+    is_admin = bool(user and user.get("role") == "admin")
+    if is_admin:
+        target_key = str(payload.get("session_key") or "").strip()
+        if not target_key:
+            return JSONResponse(status_code=422, content={"error": "Pilih percakapan pengguna yang ingin dibalas."})
+        sender_name = f"Admin ({user['username']})"
+        sender_role = "admin"
+        session_key = target_key
+    else:
+        session_key = resolve_contact_session_key(request, user)
+        sender_name = user["username"] if user else str(payload.get("sender_name") or "Pengunjung").strip()[:100] or "Pengunjung"
+        sender_role = "user"
+
+    conn = get_db()
+    cursor = conn.cursor()
+    try:
+        ensure_contact_messages_table(cursor)
+        cursor.execute("""
+            INSERT INTO contact_messages (session_key, sender_name, sender_role, message)
+            VALUES (%s, %s, %s, %s)
+            RETURNING id, session_key, sender_name, sender_role, message, created_at
+        """, (session_key, sender_name, sender_role, message))
+        row = cursor.fetchone()
+        conn.commit()
+    finally:
+        cursor.close()
+        conn.close()
+
+    return JSONResponse(status_code=201, content={
+        "message": {
+            "id": row["id"],
+            "session_key": row["session_key"],
+            "sender_name": row["sender_name"],
+            "sender_role": row["sender_role"],
+            "message": row["message"],
+            "created_at": row["created_at"].isoformat() if row.get("created_at") else "",
+        }
+    })

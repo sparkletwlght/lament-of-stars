@@ -92,6 +92,45 @@
             </div>
         </section>
 
+        <section class="story-section" id="ai-architecture" aria-labelledby="ai-architecture-title">
+            <div class="section-intro">
+                <p class="eyebrow">TRANSPARENT INTELLIGENCE</p>
+                <h2 id="ai-architecture-title">Dataset &amp; Arsitektur<br><span>Model AI Lament of Stars.</span></h2>
+                <p>Dibangun menggunakan pipeline <code>StandardScaler</code> + <code>LogisticRegression</code> untuk memprediksi probabilitas kecocokan pasangan secara terukur.</p>
+            </div>
+            <div class="story-grid">
+                <article class="story-card">
+                    <span class="story-number">01 / DATASET V2</span>
+                    <h3>1.500 Baris Data Latih &amp; Uji</h3>
+                    <p>
+                        Menggunakan dataset <code>lament_of_stars_dataset_v2.csv</code> sebanyak <strong>1.500 baris</strong>
+                        yang dibagi menjadi <strong>1.200 data latih (80%)</strong> dan <strong>300 data uji (20%)</strong>.
+                        Preprocessing menerapkan <code>StandardScaler</code> yang di-fit hanya pada data latih untuk mencegah kebocoran data.
+                    </p>
+                </article>
+                <article class="story-card">
+                    <span class="story-number">02 / 7 FITUR MODEL</span>
+                    <h3>Bobot Fitur Logistic Regression</h3>
+                    <p>
+                        Model memproses 7 fitur numerik: <strong>mbti_compat</strong> (+2.57), <strong>matrix_diff</strong> (-2.02),
+                        <strong>zodiac_compat</strong> (+1.77), <strong>lifepath_compat</strong> (+1.58),
+                        <strong>goldar_compat</strong> (+1.49), <strong>ideal_type_sim</strong> (+0.96), dan <strong>hobi_sim</strong> (+0.81),
+                        lalu disimpan sebagai <code>destiny_match_model.joblib</code>.
+                    </p>
+                </article>
+                <article class="story-card">
+                    <span class="story-number">03 / EVALUASI MODEL</span>
+                    <h3>Performa pada Data Uji</h3>
+                    <p>
+                        Hasil evaluasi pada 300 data uji menghasilkan <strong>Accuracy 86.00%</strong>,
+                        <strong>Precision 83.67%</strong>, <strong>Recall 75.93%</strong>,
+                        <strong>F1-Score 79.61%</strong>, dan <strong>ROC-AUC 95.94%</strong>.
+                        Setiap hasil prediksi disimpan langsung ke tabel <code>user_matches</code> di Neon PostgreSQL.
+                    </p>
+                </article>
+            </div>
+        </section>
+
         <section class="privacy-banner">
             <div>
                 <p class="eyebrow">SOFT HEART, SAFE SPACE</p>
