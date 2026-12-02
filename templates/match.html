@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/static/tilt-cards.css?v=button-motion-v3">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
-<body class="theme-starry" data-atmosphere="{{ 'starry' if has_connected_match else 'rain' }}" x-data='amourApp({{ total_slots }}, {{ profile_values|tojson }})'>
+<body class="theme-starry" data-atmosphere="{{ 'starry' if has_connected_match else 'rain' }}" x-data="amourApp({{ total_slots }}, {{ profile_values|tojson|forceescape }})">
     {% include "components/navbar.html" %}
 
     <div class="container">

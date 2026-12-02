@@ -27,6 +27,11 @@
         </header>
 
         {% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
+        <div x-show="actionError" x-cloak class="alert" role="alert" x-text="actionError"></div>
+        <div x-show="contactMessage" x-cloak class="alert alert-success" role="status">
+            <span x-text="contactMessage"></span>
+            <strong x-show="contactEmail" x-text="' — ' + contactEmail"></strong>
+        </div>
         {% for notification in notifications %}
             <div class="alert alert-notification" role="status">✨ {{ notification.message }}</div>
         {% endfor %}
@@ -66,11 +71,11 @@
                                         data-chat-type="trial"
                                         data-chat-has-account="{{ 'true' if m.candidate_user_id is not none else 'false' }}"
                                         data-chat-expires="{{ m.trial_expires_at.isoformat() if m.trial_expires_at else '' }}"
-                                        @click="openChat({{ m.id }}, {{ user.username|tojson }}, {{ m.partner_name|tojson }}, {{ m.partner_mbti|tojson }}, {{ m.partner_goldar|tojson }}, {{ m.compatibility_score }}, 'trial', {{ (m.candidate_user_id is not none)|tojson }})">
+                                        @click="openChat({{ m.id }}, {{ user.username|tojson|forceescape }}, {{ m.partner_name|tojson|forceescape }}, {{ m.partner_mbti|tojson|forceescape }}, {{ m.partner_goldar|tojson|forceescape }}, {{ m.compatibility_score }}, 'trial', {{ (m.candidate_user_id is not none)|tojson|forceescape }})">
                                     💬 Buka Chat
                                 </button>
                                 <button type="button" class="btn btn-fixed" @click="promoteMatch({{ m.id }})">💖 Jadikan Fixed</button>
-                                <button type="button" class="btn btn-danger" @click="removeConnection({{ m.id }}, {{ m.partner_name|tojson }})">💔 Depak</button>
+                                <button type="button" class="btn btn-danger" @click="removeConnection({{ m.id }}, {{ m.partner_name|tojson|forceescape }})">💔 Depak</button>
                             </div>
                         </article>
                     {% else %}
@@ -108,13 +113,13 @@
                                         data-chat-type="fixed"
                                         data-chat-has-account="{{ 'true' if m.candidate_user_id is not none else 'false' }}"
                                         data-chat-expires=""
-                                        @click="openChat({{ m.id }}, {{ user.username|tojson }}, {{ m.partner_name|tojson }}, {{ m.partner_mbti|tojson }}, {{ m.partner_goldar|tojson }}, {{ m.compatibility_score }}, 'fixed', {{ (m.candidate_user_id is not none)|tojson }})">
+                                        @click="openChat({{ m.id }}, {{ user.username|tojson|forceescape }}, {{ m.partner_name|tojson|forceescape }}, {{ m.partner_mbti|tojson|forceescape }}, {{ m.partner_goldar|tojson|forceescape }}, {{ m.compatibility_score }}, 'fixed', {{ (m.candidate_user_id is not none)|tojson|forceescape }})">
                                     💬 Buka Chat
                                 </button>
                                 {% if m.candidate_user_id is not none %}
                                     <button type="button" class="btn btn-contact" @click="shareContact({{ m.id }})">🤝 Bagikan Kontak</button>
                                 {% endif %}
-                                <button type="button" class="btn btn-danger" @click="removeConnection({{ m.id }}, {{ m.partner_name|tojson }})">Hapus Koneksi</button>
+                                <button type="button" class="btn btn-danger" @click="removeConnection({{ m.id }}, {{ m.partner_name|tojson|forceescape }})">Hapus Koneksi</button>
                             </div>
                         </article>
                     {% else %}

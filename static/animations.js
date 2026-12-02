@@ -128,7 +128,7 @@ function amourApp(initialSlots, initialProfile = {}) {
 
         async deleteMatch(id) {
             const res = await fetch(`/api/match/${id}`, { method: 'DELETE' });
-            const data = await res.json();
+            const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(data.error || 'Koneksi gagal dihapus.');
             this.slotsCount = Math.max(0, this.slotsCount - 1);
         },
@@ -137,7 +137,7 @@ function amourApp(initialSlots, initialProfile = {}) {
             this.actionError = '';
             try {
                 const res = await fetch(`/api/match/${id}/promote`, { method: 'POST' });
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
                 if (!res.ok) throw new Error(data.error || 'Trial Match gagal dipromosikan.');
                 window.location.reload();
             } catch (error) {
@@ -151,7 +151,7 @@ function amourApp(initialSlots, initialProfile = {}) {
             this.contactEmail = '';
             try {
                 const res = await fetch(`/api/match/${id}/contact`, { method: 'POST' });
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
                 if (!res.ok) throw new Error(data.error || 'Kontak belum dapat dibagikan.');
                 this.contactMessage = data.message;
                 this.contactEmail = data.contact_email || '';
