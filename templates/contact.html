@@ -6,11 +6,138 @@
     <title>{{ "Call Center - Lament of Stars" if user and user.role == "admin" else "Contact Us - Lament of Stars" }}</title>
     <link rel="stylesheet" href="/static/style.css?v=button-underline-fix-v1">
     <link rel="stylesheet" href="/static/animations.css">
+    <style>
+        .contact-shell {
+            max-width: 1120px;
+            padding-top: 2.5rem;
+            padding-bottom: 4rem;
+        }
+        .contact-grid-admin {
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr);
+            gap: 1.5rem;
+            align-items: stretch;
+        }
+        .contact-grid-user {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            align-items: start;
+        }
+        .contact-card {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .inbox-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            max-height: 460px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-right: 0.25rem;
+        }
+        .inbox-item {
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            text-align: left;
+            padding: 0.85rem 0.95rem;
+            border-radius: 12px;
+            cursor: pointer;
+            color: inherit;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.03);
+            transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+            display: grid;
+            gap: 0.35rem;
+        }
+        .inbox-item:hover {
+            border-color: rgba(212, 165, 116, 0.45);
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .inbox-item.is-active {
+            border-color: rgba(212, 165, 116, 0.85);
+            background: rgba(212, 165, 116, 0.14);
+        }
+        .inbox-item-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            min-width: 0;
+        }
+        .inbox-item-name {
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .inbox-item-count {
+            flex-shrink: 0;
+            font-size: 0.72rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .inbox-item-preview {
+            font-size: 0.82rem;
+            opacity: 0.75;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .chat-thread {
+            min-height: 280px;
+            max-height: 380px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 1rem;
+            border-radius: 14px;
+            background: rgba(12, 8, 20, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .chat-bubble {
+            max-width: 82%;
+            padding: 0.7rem 0.95rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            word-break: break-word;
+        }
+        .chat-bubble.is-user {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .chat-bubble.is-admin {
+            align-self: flex-end;
+            background: rgba(212, 165, 116, 0.16);
+            border-color: rgba(212, 165, 116, 0.3);
+        }
+        .chat-bubble-meta {
+            font-size: 0.74rem;
+            opacity: 0.72;
+            margin-bottom: 0.25rem;
+        }
+        .chat-bubble-body {
+            white-space: pre-wrap;
+            line-height: 1.45;
+        }
+        @media (max-width: 820px) {
+            .contact-grid-admin {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body class="theme-starry" data-atmosphere="starry">
     {% include "components/navbar.html" %}
 
-    <main class="container" style="max-width: 1040px; padding-top: 2.5rem; padding-bottom: 4rem;">
+    <main class="container contact-shell">
         <header class="match-intro" style="margin-bottom: 2rem;">
             <p class="eyebrow">{{ "ADMIN CALL CENTER" if user and user.role == "admin" else "DEVELOPER & SUPPORT" }}</p>
             <h1>{{ "Call Center" if user and user.role == "admin" else "Contact Us" }}<span class="heading-period">.</span></h1>
@@ -18,22 +145,21 @@
         </header>
 
         {% if user and user.role == "admin" %}
-        <div style="display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 1.5rem; align-items: start;">
-            <section class="card" aria-labelledby="inbox-list-title">
+        <div class="contact-grid-admin">
+            <section class="card contact-card" aria-labelledby="inbox-list-title">
                 <p class="eyebrow">INBOX PENGGUNA</p>
-                <h2 id="inbox-list-title" style="margin-top: 0.25rem; margin-bottom: 0.9rem;">Pesan Masuk</h2>
-                <div id="contact-session-list" style="display: grid; gap: 0.6rem; max-height: 440px; overflow-y: auto;">
+                <h2 id="inbox-list-title" style="margin-top: 0.25rem; margin-bottom: 1rem;">Pesan Masuk</h2>
+                <div id="contact-session-list" class="inbox-list">
                     <p style="opacity: 0.65; margin: 0;">Memuat daftar percakapan...</p>
                 </div>
             </section>
 
-            <section class="card" aria-labelledby="admin-chat-title">
+            <section class="card contact-card" aria-labelledby="admin-chat-title">
                 <p class="eyebrow">PERCAKAPAN AKTIF</p>
                 <h2 id="admin-chat-title" style="margin-top: 0.25rem;">Pilih Pengguna</h2>
                 <p id="active-session-subtitle" style="opacity: 0.75; margin-bottom: 1rem;">Klik salah satu percakapan di panel kiri untuk melihat isi pesan.</p>
 
-                <div id="contact-chat-log"
-                     style="min-height: 240px; max-height: 340px; overflow-y: auto; padding: 0.9rem; border-radius: 12px; background: rgba(12, 8, 20, 0.45); border: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1rem;">
+                <div id="contact-chat-log" class="chat-thread">
                     <p style="opacity: 0.65; margin: 0;">Belum ada percakapan dipilih.</p>
                 </div>
 
@@ -49,15 +175,15 @@
             </section>
         </div>
         {% else %}
-        <div class="story-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; align-items: start;">
-            <section class="card" aria-labelledby="creator-info-title">
+        <div class="contact-grid-user">
+            <section class="card contact-card" aria-labelledby="creator-info-title">
                 <p class="eyebrow">PEMBUAT WEBSITE</p>
                 <h2 id="creator-info-title" style="margin-top: 0.25rem;">Tim Pengembang</h2>
                 <p style="opacity: 0.85; margin-bottom: 1.25rem;">
                     Proyek ini dikembangkan untuk Ujian Akhir Semester (UAS) Mata Kuliah
                     <strong>TIH07 - Pemrograman Web Framework (Python)</strong>.
                 </p>
-                <div style="display: grid; gap: 0.75rem;">
+                <div style="display: grid; gap: 0.85rem;">
                     <div>
                         <span style="font-size: 0.8rem; opacity: 0.7; display: block;">Nama</span>
                         <strong>Corinthia Angie</strong>
@@ -77,15 +203,14 @@
                 </div>
             </section>
 
-            <section class="card" aria-labelledby="admin-chat-title">
+            <section class="card contact-card" aria-labelledby="admin-chat-title">
                 <p class="eyebrow">DIRECT SUPPORT</p>
                 <h2 id="admin-chat-title" style="margin-top: 0.25rem;">Chat Langsung dengan Admin</h2>
                 <p style="opacity: 0.85; margin-bottom: 1rem;">
                     Kirim pertanyaan atau masukan langsung ke admin; pesan tersimpan di database Neon.
                 </p>
 
-                <div id="contact-chat-log"
-                     style="min-height: 200px; max-height: 300px; overflow-y: auto; padding: 0.9rem; border-radius: 12px; background: rgba(12, 8, 20, 0.45); border: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1rem;">
+                <div id="contact-chat-log" class="chat-thread">
                     <p style="opacity: 0.65; margin: 0;">Memuat percakapan...</p>
                 </div>
 
@@ -150,21 +275,14 @@
 
                 messages.forEach((item) => {
                     const bubble = document.createElement("div");
-                    bubble.style.padding = "0.6rem 0.8rem";
-                    bubble.style.borderRadius = "10px";
-                    bubble.style.background = item.sender_role === "admin"
-                        ? "rgba(212, 165, 116, 0.16)"
-                        : "rgba(255, 255, 255, 0.06)";
-                    bubble.style.border = "1px solid rgba(255, 255, 255, 0.08)";
+                    bubble.className = `chat-bubble ${item.sender_role === "admin" ? "is-admin" : "is-user"}`;
 
                     const meta = document.createElement("div");
-                    meta.style.fontSize = "0.75rem";
-                    meta.style.opacity = "0.75";
-                    meta.style.marginBottom = "0.2rem";
+                    meta.className = "chat-bubble-meta";
                     meta.textContent = item.sender_name;
 
                     const body = document.createElement("div");
-                    body.style.whiteSpace = "pre-wrap";
+                    body.className = "chat-bubble-body";
                     body.textContent = item.message;
 
                     bubble.appendChild(meta);
@@ -212,31 +330,27 @@
                     const isActive = group.session_key === selectedSession;
                     const btn = document.createElement("button");
                     btn.type = "button";
-                    btn.style.textAlign = "left";
-                    btn.style.padding = "0.75rem 0.9rem";
-                    btn.style.borderRadius = "10px";
-                    btn.style.cursor = "pointer";
-                    btn.style.color = "inherit";
-                    btn.style.border = isActive
-                        ? "1px solid rgba(212, 165, 116, 0.7)"
-                        : "1px solid rgba(255, 255, 255, 0.1)";
-                    btn.style.background = isActive
-                        ? "rgba(212, 165, 116, 0.14)"
-                        : "rgba(255, 255, 255, 0.03)";
+                    btn.className = `inbox-item${isActive ? " is-active" : ""}`;
 
-                    const title = document.createElement("div");
-                    title.style.fontWeight = "600";
-                    title.textContent = `${group.user_name} (${group.messages.length})`;
+                    const top = document.createElement("div");
+                    top.className = "inbox-item-top";
+
+                    const nameEl = document.createElement("span");
+                    nameEl.className = "inbox-item-name";
+                    nameEl.textContent = group.user_name;
+
+                    const countEl = document.createElement("span");
+                    countEl.className = "inbox-item-count";
+                    countEl.textContent = `${group.messages.length} pesan`;
+
+                    top.appendChild(nameEl);
+                    top.appendChild(countEl);
 
                     const preview = document.createElement("div");
-                    preview.style.fontSize = "0.8rem";
-                    preview.style.opacity = "0.75";
-                    preview.style.whiteSpace = "nowrap";
-                    preview.style.overflow = "hidden";
-                    preview.style.textOverflow = "ellipsis";
+                    preview.className = "inbox-item-preview";
                     preview.textContent = last ? last.message : "";
 
-                    btn.appendChild(title);
+                    btn.appendChild(top);
                     btn.appendChild(preview);
                     btn.addEventListener("click", () => {
                         selectedSession = group.session_key;
