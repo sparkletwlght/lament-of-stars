@@ -47,6 +47,8 @@ async def expired_chat_worker():
 
 @app.on_event("startup")
 async def start_expired_chat_worker():
+    if os.getenv("VERCEL"):
+        return
     app.state.expired_chat_task = asyncio.create_task(expired_chat_worker())
 
 
@@ -60,9 +62,14 @@ async def stop_expired_chat_worker():
         except asyncio.CancelledError:
             pass
 
-os.makedirs("static/uploads", exist_ok=True)
-app.mount("/static", StaticFiles(directory="static"), name="static")
-templates = Jinja2Templates(directory="templates")
+BASE_DIR = Path(__file__).resolve().parent
+UPLOAD_DIR = Path("/tmp/uploads") if os.getenv("VERCEL") else BASE_DIR / "static" / "uploads"
+try:
+    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+except OSError:
+    pass
+app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
+templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
 
 model_ai = joblib.load(
@@ -1393,7 +1400,7 @@ async def create_match(
             if foto.size and foto.size > 5 * 1024 * 1024:
                 return RedirectResponse(url="/match?error=Ukuran%20foto%20maksimal%205%20MB.", status_code=303)
             stored_filename = f"{uuid.uuid4().hex}{extension}"
-            file_path = os.path.join("static", "uploads", stored_filename)
+            file_path = str(UPLOAD_DIR / stored_filename)
             with open(file_path, "wb") as buffer:
                 shutil.copyfileobj(foto.file, buffer)
         elif existing_profile:
@@ -2282,7 +2289,7 @@ async def admin_create_profile(
             return JSONResponse(status_code=422, content={"error": "Pilih golongan darah yang valid."})
 
         stored_filename = f"{uuid.uuid4().hex}{extension}"
-        file_path = os.path.join("static", "uploads", stored_filename)
+        file_path = str(UPLOAD_DIR / stored_filename)
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(foto.file, buffer)
         cursor.execute("""
