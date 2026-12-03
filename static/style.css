@@ -1219,6 +1219,8 @@ body[data-color-theme="crimson"] .nav-links .nav-cta:hover { color: #190811; bac
 .auth-form input { border-color: color-mix(in srgb, var(--theme-accent) 24%, transparent); }
 .auth-form input:focus { outline: 2px solid var(--theme-accent); outline-offset: 1px; }
 .auth-form .field-hint { margin: -0.75rem 0 1rem; color: var(--text-soft); line-height: 1.5; }
+.auth-form .auth-remember { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0.25rem 0 0.75rem; cursor: pointer; font-weight: 500; }
+.auth-form .auth-remember input[type="checkbox"] { width: auto; margin: 0; }
 .auth-submit { width: 100%; margin-top: 0.4rem; }
 .auth-footer { margin: 1.25rem 0 0; color: var(--text-soft); font-size: 0.9rem; text-align: center; }
 .auth-footer a { position: relative; display: inline-block; color: var(--theme-accent); text-decoration: none; font-weight: 650; }

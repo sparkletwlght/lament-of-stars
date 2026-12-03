@@ -10,6 +10,7 @@ import logging
 import smtplib
 import ssl
 import asyncio
+import time
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
@@ -32,7 +33,32 @@ app = FastAPI(title="Lament of Stars - AI Matchmaking & Security")
 session_secret = os.getenv("SESSION_SECRET")
 if not session_secret:
     raise RuntimeError("SESSION_SECRET belum dikonfigurasi.")
-app.add_middleware(SessionMiddleware, secret_key=session_secret)
+
+SESSION_TIMEOUT_SECONDS = int(os.getenv("SESSION_TIMEOUT_SECONDS", 1800))
+REMEMBER_ME_TIMEOUT_SECONDS = int(os.getenv("REMEMBER_ME_TIMEOUT_SECONDS", 30 * 24 * 60 * 60))
+
+
+@app.middleware("http")
+async def session_timeout_middleware(request: Request, call_next):
+    user = request.session.get("user")
+    if user:
+        now = int(time.time())
+        remember_me = bool(request.session.get("remember_me", False))
+        timeout = REMEMBER_ME_TIMEOUT_SECONDS if remember_me else SESSION_TIMEOUT_SECONDS
+        last_activity = request.session.get("last_activity")
+        if last_activity is not None and (now - int(last_activity)) > timeout:
+            request.session.clear()
+            if request.method == "GET" and not request.url.path.startswith(("/static", "/login", "/register", "/logout")):
+                return RedirectResponse(
+                    url="/login?error=Sesi kamu telah berakhir karena tidak ada aktivitas. Silakan masuk kembali.",
+                    status_code=303,
+                )
+        else:
+            request.session["last_activity"] = now
+    return await call_next(request)
+
+
+app.add_middleware(SessionMiddleware, secret_key=session_secret, max_age=REMEMBER_ME_TIMEOUT_SECONDS)
 logger = logging.getLogger(__name__)
 
 
@@ -1255,7 +1281,12 @@ async def login_page(request: Request, msg: str = None, error: str = None):
     return templates.TemplateResponse(request, "login.html", {"user": None, "msg": msg, "error": error})
 
 @app.post("/login")
-async def login_post(request: Request, username: str = Form(...), password: str = Form(...)):
+async def login_post(
+    request: Request,
+    username: str = Form(...),
+    password: str = Form(...),
+    remember_me: Optional[str] = Form(None),
+):
     # Deteksi pola injeksi sederhana untuk dicatat di Security Logs
     if any(char in username for char in ["'", '"', ";", "--"]):
         log_security_event(request, "SQLI_PROBE_DETECTED", username, "Terdeteksi karakter mencurigakan pada form login!", "CRITICAL")
@@ -1273,6 +1304,8 @@ async def login_post(request: Request, username: str = Form(...), password: str 
         return RedirectResponse(url="/login?error=Username atau password salah!", status_code=303)
 
     request.session["user"] = {"id": user["id"], "username": user["username"], "role": user["role"]}
+    request.session["remember_me"] = bool(remember_me)
+    request.session["last_activity"] = int(time.time())
     log_security_event(request, "LOGIN_SUCCESS", username, f"Login berhasil sebagai {user['role']}.", "INFO")
 
     if user["role"] == "admin":
