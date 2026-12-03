@@ -1777,14 +1777,14 @@ body[data-color-theme="crimson"] .nav-links .nav-cta:hover { color: #190811; bac
 }
 @media (max-width: 850px) {
     .navbar { flex-wrap: wrap; }
-    .nav-links { flex-wrap: wrap; justify-content: flex-end; }
+    .nav-links { flex-wrap: wrap; justify-content: center; }
     .nav-links .nav-cta.nav-logout { position: absolute; top: 1rem; right: 1.5rem; }
 }
 @media (max-width: 600px) {
     .navbar { flex-wrap: wrap; align-items: center; gap: 0.8rem; padding: 0.9rem 1rem; }
     .navbar .brand-name { font-size: 0.78rem; letter-spacing: 0.1em; }
     .brand-logo-svg { width: 36px; height: 36px; }
-    .nav-links { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-start; gap: 0.65rem; }
+    .nav-links { flex: 1 1 100%; flex-wrap: wrap; justify-content: center; gap: 0.65rem; }
     .nav-links .nav-cta.nav-logout { top: 0.9rem; right: 1rem; }
     .nav-links a { font-size: 0.82rem; }
     .language-picker-menu { left: auto; right: 0; }
@@ -1798,7 +1798,7 @@ body[data-color-theme="crimson"] .nav-links .nav-cta:hover { color: #190811; bac
 
 @media (max-width: 560px) {
     .navbar { align-items: center; gap: 0.8rem; padding: 0.9rem 1rem; }
-    .nav-links { justify-content: flex-start; flex-wrap: wrap; gap: 0.7rem; font-size: 0.8rem; }
+    .nav-links { justify-content: center; flex-wrap: wrap; gap: 0.7rem; font-size: 0.8rem; }
     .nav-greeting { display: none; }
     .profile-overview { align-items: flex-start; flex-wrap: wrap; gap: 1rem; padding: 1.4rem; }
     .profile-page-avatar { width: 84px; height: 84px; flex-basis: 84px; font-size: 2.2rem; }
