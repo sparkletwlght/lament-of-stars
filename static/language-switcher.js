@@ -15,6 +15,9 @@
             "Ganti tema warna": "Change color theme",
             "Pilihan tema": "Theme options",
             "Tema": "Theme",
+            "Emas Surgawi": "Celestial Gold",
+            "Perak Rembulan": "Moonlight Silver",
+            "Takdir Merah": "Crimson Fate",
             "Profil": "Profile",
             "Buka profil": "Open profile",
             "Keluar": "Log out",
@@ -279,7 +282,6 @@
             "Permintaan admin gagal diproses.": "The admin request could not be completed.",
             "Pilih Akun Pengguna Tujuan": "Choose a Target User Account",
             "Nama Pengguna di Kartu": "Name on Card",
-            "Tanggal Lahir (dd-mm-yy)": "Date of Birth (dd-mm-yy)",
             "MBTI & Goldar User": "User MBTI & Blood Type",
             "Nama Pasangan Rekomendasi": "Recommended Match Name",
             "MBTI & Goldar Pasangan": "Match MBTI & Blood Type",
@@ -302,13 +304,243 @@
             "Proyek ini dikembangkan untuk memenuhi Ujian Akhir Semester (UAS) Mata Kuliah": "This project was developed to fulfill the final exam requirements for",
             "Program Studi:": "Study Program:",
             "Teknik Informatika - Universitas Bunda Mulia": "Informatics Engineering - Bunda Mulia University",
-            "Full-Stack Developer & AI Engineer": "Full-Stack Developer & AI Engineer"
+            "Full-Stack Developer & AI Engineer": "Full-Stack Developer & AI Engineer",
+            "Ingat saya": "Remember me",
+            "Prediksi AI": "AI Predictions",
+            "Trial Match yang sedang aktif": "Active Trial Matches",
+            "Fixed Match yang masih terhubung": "Connected Fixed Matches",
+            "Cari akun atau pasangan": "Search accounts or matches",
+            "Log Keamanan": "Security Logs",
+            "Riwayat log lengkap, filter severity, dan unduhan CSV tersedia di halaman terpisah.": "Full audit history, severity filters, and CSV downloads are available on a separate page.",
+            "Buka Log Keamanan": "Open Security Logs",
+            "Hobi Pasangan": "Match Hobby",
+            "Deskripsi Singkat Pasangan": "Brief Match Description",
+            "Persentase kecocokan dihitung otomatis oleh model berdasarkan data kedua profil.": "Compatibility is calculated automatically by the model using both profiles.",
+            "Prediksi AI - Lament of Stars": "AI Predictions - Lament of Stars",
+            "Prediksi Kecocokan AI": "AI Match Predictions",
+            "Pilih profil aktif untuk melihat kandidat lain berdasarkan prediksi model matchmaking v2.": "Select an active profile to view other candidates ranked by the v2 matching model.",
+            "Pilih User A...": "Select User A...",
+            "Pilih User B...": "Select User B...",
+            "Prediksi Kecocokan User A & B": "Predict Compatibility: User A & B",
+            "HASIL PREDIKSI PASANGAN": "MATCH PREDICTION RESULTS",
+            "Profil yang dicari": "Profile being matched",
+            "Lihat prediksi": "View predictions",
+            "Kandidat untuk": "Matches for",
+            "profil aktif dibandingkan": "active profiles compared",
+            "Belum ada kandidat lain yang aktif": "No other active candidates yet",
+            "Prediksi akan tersedia saat ada profil pengguna lain yang ikut mencari.": "Predictions will be available when other users activate matching.",
+            "Belum ada profil yang aktif mencari": "No profiles are actively searching",
+            "Profil dengan status pencarian aktif akan muncul di halaman ini.": "Profiles with matching enabled will appear on this page.",
+            "Persentase adalah probabilitas prediksi model dari fitur profil v2, bukan kepastian hubungan atau ukuran ilmiah. Halaman ini hanya membaca profil dan tidak mengakses isi chat.": "This percentage is a model prediction based on v2 profile features, not a relationship certainty or scientific measure. This page only reads profiles and does not access chat contents.",
+            "Prediksi pasangan User A dan User B": "Predict a match between User A and User B",
+            "Prediksi kecocokan": "Compatibility prediction",
+            "Pilih profil pengguna": "Select a user profile",
+            "Cocok": "Compatible",
+            "Kurang Cocok": "Less Compatible",
+            "Goldar (Skor": "Blood Type (Score",
+            "Skor goldar": "Blood Type Score",
+            "Log Keamanan - Lament of Stars": "Security Logs - Lament of Stars",
+            "Kelola riwayat audit secara terpisah. Filter berdasarkan severity atau unduh semua hasil dalam CSV.": "Manage audit history on a separate page. Filter by severity or download all results as CSV.",
+            "Semua severity": "All severities",
+            "Belum ada log untuk filter ini.": "No logs match this filter.",
+            " log ditemukan": " logs found",
+            "Halaman": "Page",
+            "Halaman ": "Page ",
+            " dari ": " of ",
+            " persen": " percent",
+            "Terapkan": "Apply",
+            "Reset": "Reset",
+            "Sebelumnya": "Previous",
+            "Berikutnya": "Next",
+            "ADMINISTRATOR · USER DATA": "ADMINISTRATOR · USER DATA",
+            "Daftar profil pengguna ditampilkan terpisah dari kartu pasangan dan match. Setiap kartu di bawah mewakili satu profil pengguna.": "User profiles are listed separately from match cards. Each card below represents one user profile.",
+            "profil tersimpan": "profiles saved",
+            "Semua Profil Pengguna": "All User Profiles",
+            "Profil kandidat ·": "Candidate profile ·",
+            "Skor fitur golongan darah untuk model:": "Blood type feature score for the model:",
+            "INBOX PENGGUNA": "USER INBOX",
+            "Pesan Masuk": "Incoming Messages",
+            "PERCAKAPAN AKTIF": "ACTIVE CONVERSATION",
+            "Pilih Pengguna": "Select a User",
+            "Klik salah satu percakapan di panel kiri untuk melihat isi pesan.": "Select a conversation on the left to view its messages.",
+            "Belum ada percakapan dipilih.": "No conversation selected yet.",
+            "Proyek ini dikembangkan untuk Ujian Akhir Semester (UAS) Mata Kuliah": "This project was developed for the final exam in",
+            "Nama": "Name",
+            "Chat Langsung dengan Admin": "Chat Directly with an Admin",
+            "Kirim pertanyaan atau masukan langsung ke admin; pesan tersimpan di database Neon.": "Send a question or feedback directly to the admin; messages are stored in the Neon database.",
+            "Nama Anda": "Your Name",
+            "Pesan": "Message",
+            "Kirim Pesan": "Send Message",
+            "Contoh: Angie": "Example: Angie",
+            "Tulis balasan untuk pengguna ini...": "Write a reply to this user...",
+            "Tulis pesan untuk admin...": "Write a message to the admin...",
+            "Memuat daftar percakapan...": "Loading conversation list...",
+            "Balasan Admin": "Admin Reply",
+            "Belum ada pesan pada percakapan ini.": "There are no messages in this conversation yet.",
+            "Belum ada pesan. Mulai obrolan dengan admin di bawah.": "There are no messages yet. Start a conversation with the admin below.",
+            "Belum ada pesan masuk dari pengguna.": "There are no incoming user messages yet.",
+            " pesan": " messages",
+            "Tulis balasan...": "Write a reply...",
+            "Koneksi tetap": "Ongoing connection",
+            "Trial Match · 24 jam": "Trial Match · 24 hours",
+            "Waktu koneksi telah berakhir": "The connection has expired",
+            " tersisa": " left",
+            " jam": " hours",
+            " menit": " minutes",
+            " detik": " seconds",
+            "Lament of Stars, halaman utama": "Lament of Stars, home page",
+            "Dua profil terhubung oleh garis konstelasi dengan kecocokan 98 persen": "Two profiles connected by a constellation line with 98 percent compatibility",
+            "Menggunakan dataset": "Using the dataset",
+            "sebanyak": "with",
+            "Preprocessing menerapkan": "Preprocessing uses",
+            "di-fit hanya pada data latih": "fit only on the training data",
+            "untuk mencegah kebocoran data.": "to prevent data leakage.",
+            "di Neon PostgreSQL.": "in Neon PostgreSQL.",
+            "dataset": "dataset",
+            "Teknik Informatika — Universitas Bunda Mulia": "Informatics Engineering — Bunda Mulia University",
+            "TIH07 - Pemrograman Web Framework (Python)": "TIH07 - Web Framework Programming (Python)",
+            "untuk memprediksi probabilitas kecocokan pasangan secara terukur.": "to predict match probabilities using measurable profile features.",
+            "1.500 Baris Data Latih & Uji": "1,500 Training and Test Rows",
+            "yang dibagi menjadi": "split into",
+            "1.200 data latih (80%)": "1,200 training samples (80%)",
+            "300 data uji (20%)": "300 test samples (20%)",
+            "yang di-fit hanya pada data latih untuk mencegah kebocoran data.": "fit only on the training data to prevent data leakage.",
+            "02 / 7 FITUR MODEL": "02 / 7 MODEL FEATURES",
+            "Bobot Fitur Logistic Regression": "Logistic Regression Feature Weights",
+            "Model memproses 7 fitur numerik:": "The model processes 7 numerical features:",
+            "03 / EVALUASI MODEL": "03 / MODEL EVALUATION",
+            "Performa pada Data Uji": "Test Set Performance",
+            "Hasil evaluasi pada 300 data uji menghasilkan": "Evaluation on 300 test samples produced",
+            "Setiap hasil prediksi disimpan langsung ke tabel": "Each prediction is stored directly in the table",
+            "Nama, tanggal lahir, dan golongan darah sudah dikunci. MBTI, hobi, tipe ideal, dan foto masih bisa diubah.": "Your name, birth date, and blood type are locked. MBTI, hobbies, ideal type, and photo can still be changed.",
+            "Nama, tanggal lahir, dan golongan darah hanya bisa dikoreksi satu kali. MBTI, hobi, tipe ideal, dan foto tetap bisa diubah.": "Your name, birth date, and blood type can only be corrected once. MBTI, hobbies, ideal type, and photo can still be changed.",
+            "Lengkapi golongan darah pada profil untuk melihat arketipe hiburannya.": "Add your blood type to your profile to see its entertainment archetype.",
+            "Arketipe golongan darah adalah gambaran populer untuk refleksi, bukan penilaian ilmiah tentang kepribadian atau kecocokan.": "Blood-type archetypes are popular reflection prompts, not scientific assessments of personality or compatibility.",
+            "Pertemanan Tetap": "Fixed Matches",
+            "Ringkasan sistem": "System summary",
+            "Navigasi halaman log": "Log page navigation",
+            "% cocok": "% compatible",
+            "• Kecocokan": "• Compatibility",
+            "Kirim Balasan": "Send Reply",
+            "Model AI Lament of Stars.": "Lament of Stars AI model.",
+            "1.500 baris": "1,500 rows",
+            "Ringkasan Lament of Stars": "Lament of Stars summary",
+            "Detail profil": "Profile details",
+            "Dikurasi langsung oleh Mak Comblang Admin": "Curated directly by the Admin Matchmaker",
+            "Tim Pengembang": "Development Team",
+            "Memuat percakapan...": "Loading conversation...",
+            "log ditemukan": "logs found",
+            "Navigasi utama": "Main navigation",
+            "Ketik pesan...": "Type a message..."
         }
     };
 
-    const phraseTranslations = Object.entries(translations.en)
-        .filter(([source]) => /[\s,:;.!?—·]/u.test(source))
-        .sort(([left], [right]) => right.length - left.length);
+    translations.id = {};
+    for (const [source, target] of Object.entries(translations.en)) {
+        if (source !== target && !Object.prototype.hasOwnProperty.call(translations.id, target)) {
+            translations.id[target] = source;
+        }
+    }
+    Object.assign(translations.id, {
+        "Admin Command Center - Lament of Stars": "Pusat Kendali Admin - Lament of Stars",
+        "Chat Hub - Lament of Stars": "Ruang Chat - Lament of Stars",
+        "Call Center - Lament of Stars": "Pusat Bantuan - Lament of Stars",
+        "Contact Us - Lament of Stars": "Hubungi Kami - Lament of Stars",
+        "ADMINISTRATOR · CELESTIAL COMMAND": "ADMIN · KOMANDO LANGIT",
+        "Administrator Command Center": "Pusat Kendali Administrator",
+        "MANUAL CURATION": "KURASI MANUAL",
+        "LIVE MATCH ARCHIVE": "ARSIP KECOCOKAN AKTIF",
+        "SECURITY MONITORING": "PEMANTAUAN KEAMANAN",
+        "ADMINISTRATOR · AI MATCH INSIGHTS": "ADMIN · WAWASAN KECOCOKAN AI",
+        "Logistic Regression · v2": "Regresi Logistik · v2",
+        "ADMINISTRATOR · SECURITY MONITORING": "ADMIN · PEMANTAUAN KEAMANAN",
+        "AUDIT HISTORY": "RIWAYAT AUDIT",
+        "IP Address": "Alamat IP",
+        "Target User": "Pengguna Tujuan",
+        "Event": "Peristiwa",
+        "ADMINISTRATOR · USER DATA": "ADMIN · DATA PENGGUNA",
+        "LIVE PROFILE DIRECTORY": "DIREKTORI PROFIL AKTIF",
+        "ADMINISTRATOR · MATCH QUEUE": "ADMIN · ANTREAN KECOCOKAN",
+        "LIVE MATCH QUEUE": "ANTREAN KECOCOKAN AKTIF",
+        "YOUR LITTLE CORNER OF THE UNIVERSE": "SUDUT KECIL ALAM SEMESTAMU",
+        "A QUIET SKY, A LITTLE HOPE": "LANGIT TENANG, SEDIKIT HARAPAN",
+        "A PROMISE UNDER THE STARS": "JANJI DI BAWAH BINTANG",
+        "YOUR NEXT CHAPTER, WRITTEN IN THE STARS": "BAB BARUMU, TERTULIS DI ANTARA BINTANG",
+        "A LITTLE LESS RANDOM": "TAK SEKADAR ACAK",
+        "01 / YOUR STORY": "01 / CERITAMU",
+        "02 / THE THREAD": "02 / BENANG TAKDIR",
+        "03 / A NEW CHAPTER": "03 / BAB BARU",
+        "TRANSPARENT INTELLIGENCE": "KECERDASAN YANG TRANSPARAN",
+        "SOFT HEART, SAFE SPACE": "HATI LEMBUT, RUANG AMAN",
+        "Somewhere between": "Di antara",
+        "stars and sunset,": "bintang dan senja,",
+        "your story begins.": "ceritamu dimulai.",
+        "your kind of magic": "keajaiban versimu",
+        "somewhere, someone": "di suatu tempat, seseorang",
+        "in sync": "seirama",
+        "CHAPTER ONE": "BAB PERTAMA",
+        "Live preview": "Pratinjau langsung",
+        "CELESTIAL DESTINY ORACLE": "ORAKEL TAKDIR KOSMIS",
+        "LAMENT OF STARS · SOUL ARCHIVE": "LAMENT OF STARS · ARSIP JIWA",
+        "YOUR LITTLE UNIVERSE": "ALAM SEMESTA KECILMU",
+        "THE PEOPLE YOU MIGHT MEET": "ORANG-ORANG YANG MUNGKIN KAMU TEMUI",
+        "Life Path": "Jalan Hidup",
+        "Matrix Core": "Inti Matriks",
+        "I · LIFE PATH": "I · JALAN HIDUP",
+        "II · DESTINY MATRIX": "II · MATRIKS TAKDIR",
+        "III · ZODIAC": "III · ZODIAK",
+        "IV · BLOOD TYPE": "IV · GOLONGAN DARAH",
+        "PERSONAL REFLECTION": "REFLEKSI PERSONAL",
+        "Matrix Destiny": "Matriks Takdir",
+        "Life Path ": "Jalan Hidup ",
+        "Matrix Destiny ": "Matriks Takdir ",
+        " Logistic Regression": " Regresi Logistik",
+        "Logistic Regression": "Regresi Logistik",
+        "Full-Stack Developer & AI Engineer": "Pengembang Full-Stack & Insinyur AI",
+        "ADMIN CALL CENTER": "PUSAT BANTUAN ADMIN",
+        "DEVELOPER & SUPPORT": "PENGEMBANG & BANTUAN",
+        "INBOX PENGGUNA": "KOTAK MASUK PENGGUNA",
+        "PEMBUAT WEBSITE": "PEMBUAT SITUS WEB",
+        "DIRECT SUPPORT": "BANTUAN LANGSUNG",
+        "Username": "Nama pengguna",
+        "Password": "Kata sandi",
+        "Call Center": "Pusat Bantuan",
+        "Contact Us": "Hubungi Kami",
+        "User A": "Pengguna A",
+        "User B": "Pengguna B",
+        "Goldar": "Golongan darah",
+        "Severity": "Tingkat Keparahan",
+        "Reset": "Atur Ulang",
+        "Celestial Gold": "Emas Surgawi",
+        "Accuracy": "Akurasi",
+        "Precision": "Presisi",
+        "F1-Score": "Skor F1",
+        "Diplomats (NF · Idealist)": "Diplomat (NF · Idealis)",
+        "Analysts (NT · Visionary)": "Analis (NT · Visioner)",
+        "Sentinels (SJ · Devoted)": "Penjaga (SJ · Setia)",
+        "Explorers (SP · Passionate)": "Penjelajah (SP · Antusias)",
+        "MBTI User": "MBTI Pengguna",
+        "User MBTI": "MBTI Pengguna",
+        "Golongan Darah User": "Golongan Darah Pengguna",
+        "User Blood Type": "Golongan Darah Pengguna",
+        "Total Kartu Match": "Total Kartu Kecocokan",
+        "Total Match Cards": "Total Kartu Kecocokan",
+        "Seluruh kartu match yang tersimpan": "Seluruh kartu kecocokan yang tersimpan",
+        "Seluruh Kartu Match": "Seluruh Kartu Kecocokan",
+        "All Match Cards": "Seluruh Kartu Kecocokan",
+        "Tidak ada kartu match yang sesuai dengan filter.": "Tidak ada kartu kecocokan yang sesuai dengan filter.",
+        "Belum ada kartu match untuk ditampilkan.": "Belum ada kartu kecocokan untuk ditampilkan.",
+        "Isi percakapan bersifat privat dan tidak ditampilkan di panel admin. Trial chat dihapus otomatis setelah 24 jam; riwayat Fixed Match dipertahankan selama koneksi aktif.": "Isi percakapan bersifat privat dan tidak ditampilkan di panel admin. Obrolan Trial dihapus otomatis setelah 24 jam; riwayat Fixed Match dipertahankan selama koneksi aktif."
+    });
+
+    const phraseTranslations = Object.fromEntries(
+        Object.entries(translations).map(([language, dictionary]) => [
+            language,
+            Object.entries(dictionary)
+                .filter(([source]) => /[\s,:;.!?—·]/u.test(source))
+                .sort(([left], [right]) => right.length - left.length)
+        ])
+    );
     const storageKey = "amourFatalLanguage";
     const textSources = new WeakMap();
     const attributeSources = new WeakMap();
@@ -324,14 +556,14 @@
         if (result) return `${leading}${result}${trailing}`;
 
         let translatedText = trimmed;
-        for (const [source, target] of phraseTranslations) {
+        for (const [source, target] of phraseTranslations[currentLanguage]) {
             translatedText = translatedText.replaceAll(source, target);
         }
         return translatedText === trimmed ? value : `${leading}${translatedText}${trailing}`;
     }
 
     function translateTextNode(node) {
-        if (!node.parentElement?.closest("script, style, textarea, input, select, option, [data-no-translate]")) {
+        if (!node.parentElement?.closest("script, style, textarea, input, [data-no-translate]")) {
             if (!textSources.has(node)) textSources.set(node, node.nodeValue || "");
             const source = textSources.get(node);
             node.nodeValue = translated(source);
@@ -346,7 +578,9 @@
         if (root.nodeType === Node.ELEMENT_NODE) {
             const elements = [root, ...root.querySelectorAll("*")];
             for (const element of elements) {
-                for (const attribute of ["aria-label", "title", "placeholder", "alt"]) {
+                const attributes = ["aria-label", "title", "placeholder", "alt", "label"];
+                if (element.hasAttribute("data-i18n-value")) attributes.push("value");
+                for (const attribute of attributes) {
                     if (!element.hasAttribute(attribute)) continue;
                     let sources = attributeSources.get(element);
                     if (!sources) {
@@ -375,6 +609,7 @@
                 console.warn("Pilihan bahasa tidak dapat disimpan di browser ini.", error);
             }
         }
+        window.dispatchEvent(new Event("app-language-change"));
     }
 
     let initialLanguage = "id";

@@ -1,8 +1,8 @@
 (() => {
     const themeNames = {
-        gold: "Celestial Gold",
-        silver: "Moonlight Silver",
-        crimson: "Crimson Fate"
+        gold: { id: "Emas Surgawi", en: "Celestial Gold" },
+        silver: { id: "Perak Rembulan", en: "Moonlight Silver" },
+        crimson: { id: "Takdir Merah", en: "Crimson Fate" }
     };
     const themeColors = {
         gold: "#2e1028",
@@ -20,6 +20,14 @@
         return Object.prototype.hasOwnProperty.call(themeNames, theme);
     }
 
+    function updateThemeTitle() {
+        if (!themeToggle) return;
+        const theme = themeToggle.dataset.currentTheme;
+        if (!isSupportedTheme(theme)) return;
+        const language = document.documentElement.lang === "en" ? "en" : "id";
+        themeToggle.title = themeNames[theme][language];
+    }
+
     function applyTheme(theme, persist = false) {
         if (!isSupportedTheme(theme)) return;
 
@@ -31,7 +39,7 @@
         });
         if (themeToggle) {
             themeToggle.dataset.currentTheme = theme;
-            themeToggle.title = themeNames[theme];
+            updateThemeTitle();
         }
 
         if (persist) {
@@ -51,6 +59,7 @@
         console.warn("Pilihan tema tersimpan tidak dapat dibaca di browser ini.", error);
     }
     applyTheme(initialTheme);
+    window.addEventListener("app-language-change", updateThemeTitle);
 
     themeButtons.forEach(button => {
         button.addEventListener("click", () => {
